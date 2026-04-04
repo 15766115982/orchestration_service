@@ -1,0 +1,264 @@
+<h2>API 协议设计（最终版）</h2>
+<p class="subtitle">三个服务的接口定义</p>
+
+<div class="section">
+  <h3>1. 评估服务 API</h3>
+  <p style="color: #666; margin-bottom: 12px;">核心评估接口，支持同步和异步调用</p>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">POST /api/v1/evaluate</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">同步评估接口（适合单条快速评估）</p>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;">
+    <strong>请求体：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "task_id": "uuid",
+  "metric": "answer_relevance",
+  "test_case": {
+    "guid": "uuid",
+    "user_input": "什么是机器学习？",
+    "output": "机器学习是...",
+    "trace": {...},
+    "context": {...},
+    "metadata": {...}
+  },
+  "model_config": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-4",
+    "temperature": 0.0
+  }
+}</pre>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 16px;">
+    <strong>响应体：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "task_id": "uuid",
+  "metric": "answer_relevance",
+  "score": 0.85,
+  "reason": "回答准确且相关...",
+  "details": {...},
+  "model_used": "claude-sonnet-4",
+  "eval_duration_ms": 1234
+}</pre>
+  </div>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">GET /api/v1/metrics</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">获取支持的评估指标列表</p>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+    <strong>响应体：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "metrics": [
+    {
+      "name": "answer_relevance",
+      "description": "评估回答与问题的相关性",
+      "required_fields": ["user_input", "output"],
+      "score_range": [0, 1]
+    },
+    {
+      "name": "groundedness",
+      "description": "评估回答是否基于提供的上下文",
+      "required_fields": ["output", "context"],
+      "score_range": [0, 1]
+    }
+  ]
+}</pre>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>2. 调度层服务 API</h3>
+  <p style="color: #666; margin-bottom: 12px;">管理用例和触发评估</p>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">POST /api/v1/test-cases</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">创建评估用例（基于 project_name 去重）</p>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;">
+    <strong>请求体：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "project_name": "chatbot-v2",
+  "metrics": ["answer_relevance", "groundedness"],
+  "eval_interval_seconds": 86400,
+  "data_source_config": {
+    "db_connection": "...",
+    "query": "SELECT * FROM conversations WHERE ..."
+  }
+}</pre>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 16px;">
+    <strong>响应体（成功）：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "id": "uuid",
+  "project_name": "chatbot-v2",
+  "created_at": "2026-04-04T10:00:00Z"
+}</pre>
+    <strong>响应体（重复）：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "error": "duplicate_project",
+  "message": "项目 'chatbot-v2' 已存在",
+  "existing_id": "uuid"
+}</pre>
+  </div>
+
+  <div style="background: #fff3e0; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">PUT /api/v1/test-cases/{test_case_id}</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">更新评估用例（需指定 project_name 用于去重检查）</p>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;">
+    <strong>请求体：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "project_name": "chatbot-v2",  // 必填，用于去重检查
+  "metrics": ["answer_relevance", "groundedness", "context_relevance"],
+  "eval_interval_seconds": 43200,
+  "data_source_config": {...},
+  "is_active": true
+}</pre>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 16px;">
+    <strong>响应体（成功）：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "id": "uuid",
+  "project_name": "chatbot-v2",
+  "updated_at": "2026-04-04T11:00:00Z"
+}</pre>
+    <strong>响应体（project_name 冲突）：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "error": "duplicate_project",
+  "message": "项目名 'chatbot-v3' 已被其他用例使用",
+  "conflicting_id": "other-uuid"
+}</pre>
+  </div>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">GET /api/v1/test-cases</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">查询用例列表</p>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;">
+    <strong>查询参数：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">?is_active=true&page=1&page_size=20</pre>
+  </div>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">GET /api/v1/test-cases/{test_case_id}</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">查询单个用例详情</p>
+  </div>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">POST /api/v1/trigger-evaluation</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">手动触发评估（不等待定时任务）</p>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;">
+    <strong>请求体：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "test_case_id": "uuid"
+}</pre>
+  </div>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">GET /api/v1/tasks/{task_id}/status</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">查询任务状态</p>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+    <strong>响应体：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "task_id": "uuid",
+  "status": "completed",
+  "total_items": 100,
+  "completed_items": 100,
+  "failed_items": 0,
+  "created_at": "2026-04-04T10:00:00Z",
+  "completed_at": "2026-04-04T10:15:00Z"
+}</pre>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>3. 数据获取服务 API</h3>
+  <p style="color: #666; margin-bottom: 12px;">数据同步接口</p>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">POST /api/v1/sync-data</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">手动触发数据同步</p>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;">
+    <strong>请求体：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "test_case_id": "uuid",
+  "sync_direction": "from_source"  // 或 "to_source"
+}</pre>
+  </div>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin: 0 0 8px 0;">GET /api/v1/sync-status</h4>
+    <p style="margin: 0; color: #666; font-size: 12px;">查询同步状态</p>
+  </div>
+
+  <div style="background: white; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+    <strong>响应体：</strong>
+    <pre style="background: #f9f9f9; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "last_sync_time": "2026-04-04T09:30:00Z",
+  "synced_records": 150,
+  "failed_records": 2,
+  "next_sync_time": "2026-04-04T10:00:00Z"
+}</pre>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>4. 消息队列协议</h3>
+  <p style="color: #666; margin-bottom: 12px;">队列消息格式</p>
+
+  <div style="background: #fff3e0; padding: 12px; border-left: 4px solid #f57c00; margin-bottom: 12px;">
+    <strong>评估任务消息（eval_tasks 队列）：</strong>
+    <pre style="background: white; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px; margin-top: 8px;">{
+  "task_id": "uuid",
+  "source_guid": "uuid",
+  "test_case_id": "uuid",
+  "metric": "answer_relevance",
+  "test_case": {...},
+  "model_config": {...},
+  "retry_count": 0,
+  "priority": 1
+}</pre>
+  </div>
+
+  <div style="background: #e8f5e9; padding: 12px; border-left: 4px solid #388e3c;">
+    <strong>结果回写消息（eval_results 队列）：</strong>
+    <pre style="background: white; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px; margin-top: 8px;">{
+  "task_id": "uuid",
+  "source_guid": "uuid",
+  "metric": "answer_relevance",
+  "score": 0.85,
+  "reason": "...",
+  "details": {...},
+  "model_used": "claude-sonnet-4",
+  "eval_duration_ms": 1234,
+  "status": "completed"
+}</pre>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px; background: #e3f2fd; padding: 16px; border-radius: 4px;">
+  <h3 style="margin-top: 0;">去重逻辑说明</h3>
+  <ul style="line-height: 1.8; margin-bottom: 0;">
+    <li><strong>唯一性约束：</strong>数据库层面对 test_cases.project_name 建立唯一索引</li>
+    <li><strong>创建时检查：</strong>POST 创建时，如果 project_name 已存在，返回 409 错误</li>
+    <li><strong>更新时检查：</strong>PUT 更新时，如果新的 project_name 与其他用例冲突，返回 409 错误</li>
+    <li><strong>允许不改名：</strong>更新时如果 project_name 与当前用例相同，允许通过</li>
+  </ul>
+</div>
+
+<p style="margin-top: 24px; text-align: center; color: #666;">现在的 API 设计是否完整？</p>

@@ -1,0 +1,240 @@
+<h2>服务详细设计</h2>
+<p class="subtitle">组件职责、错误处理和配置管理</p>
+
+<div class="section">
+  <h3>1. 评估服务 (Evaluation Service)</h3>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin-top: 0;">核心职责</h4>
+    <ul style="line-height: 1.8; margin-bottom: 0;">
+      <li>从消息队列消费评估任务</li>
+      <li>根据指标类型调用相应的评估逻辑</li>
+      <li>调用 LLM API 进行 LLM-as-a-Judge 评估</li>
+      <li>将评估结果发送到结果队列</li>
+      <li>支持多实例部署，横向扩展</li>
+    </ul>
+  </div>
+
+  <div style="background: white; padding: 16px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin-top: 0;">核心模块</h4>
+    <pre style="background: #f9f9f9; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 12px;">evaluation_service/
+├── main.py                 # FastAPI 应用入口
+├── config.py               # 配置管理
+├── api/
+│   └── routes.py           # REST API 路由
+├── metrics/
+│   ├── base.py             # 指标基类
+│   ├── answer_relevance.py
+│   ├── groundedness.py
+│   ├── context_relevance.py
+│   ├── step_efficiency.py
+│   └── tool_correctness.py
+├── llm/
+│   ├── provider.py         # LLM 提供商抽象
+│   ├── anthropic.py
+│   ├── openai.py
+│   └── local.py
+├── queue/
+│   ├── consumer.py         # 队列消费者
+│   └── producer.py         # 结果生产者
+└── models.py               # Pydantic 数据模型</pre>
+  </div>
+
+  <div style="background: #fff3e0; padding: 16px; border-radius: 4px;">
+    <h4 style="margin-top: 0;">配置示例 (config.yaml)</h4>
+    <pre style="background: white; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 12px;">service:
+  port: 8001
+  workers: 4
+
+queue:
+  type: redis  # 或 rabbitmq
+  host: localhost
+  port: 6379
+  task_queue: eval_tasks
+  result_queue: eval_results
+  max_retries: 3
+  retry_delay_seconds: 60
+
+llm_providers:
+  anthropic:
+    api_key: ${ANTHROPIC_API_KEY}
+    default_model: claude-sonnet-4
+    timeout: 60
+  openai:
+    api_key: ${OPENAI_API_KEY}
+    default_model: gpt-4
+    timeout: 60
+
+metrics:
+  answer_relevance:
+    model: anthropic/claude-sonnet-4
+    temperature: 0.0
+  groundedness:
+    model: anthropic/claude-sonnet-4
+    temperature: 0.0</pre>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>2. 调度层服务 (Scheduler Service)</h3>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin-top: 0;">核心职责</h4>
+    <ul style="line-height: 1.8; margin-bottom: 0;">
+      <li>定时扫描用例表，判断是否需要评估</li>
+      <li>从源数据表获取未评估数据</li>
+      <li>组装评估任务并发送到消息队列</li>
+      <li>监听结果队列，更新任务状态和结果表</li>
+      <li>提供用例管理 API</li>
+    </ul>
+  </div>
+
+  <div style="background: white; padding: 16px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin-top: 0;">核心模块</h4>
+    <pre style="background: #f9f9f9; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 12px;">scheduler_service/
+├── main.py                 # FastAPI 应用入口
+├── config.py
+├── api/
+│   └── routes.py           # 用例管理 API
+├── scheduler/
+│   ├── cron.py             # 定时任务调度器
+│   └── evaluator.py        # 评估任务组装
+├── queue/
+│   ├── producer.py         # 任务生产者
+│   └── consumer.py         # 结果消费者
+├── db/
+│   ├── connection.py       # 数据库连接
+│   ├── test_cases.py       # 用例表操作
+│   ├── source_data.py      # 源数据表操作
+│   ├── eval_tasks.py       # 任务表操作
+│   └── eval_results.py     # 结果表操作
+└── models.py</pre>
+  </div>
+
+  <div style="background: #fff3e0; padding: 16px; border-radius: 4px;">
+    <h4 style="margin-top: 0;">配置示例 (config.yaml)</h4>
+    <pre style="background: white; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 12px;">service:
+  port: 8002
+
+database:
+  type: postgresql  # 或 mysql, sqlite
+  host: localhost
+  port: 5432
+  database: eval_system
+  user: ${DB_USER}
+  password: ${DB_PASSWORD}
+
+scheduler:
+  scan_interval_seconds: 1800  # 默认 30 分钟
+  batch_size: 100              # 每批处理的数据量
+  max_concurrent_tasks: 1000   # 最大并发任务数
+
+queue:
+  type: redis
+  host: localhost
+  port: 6379
+  task_queue: eval_tasks
+  result_queue: eval_results</pre>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>3. 数据获取服务 (Data Ingestion Service)</h3>
+
+  <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin-top: 0;">核心职责</h4>
+    <ul style="line-height: 1.8; margin-bottom: 0;">
+      <li>定时从生产数据库拉取数据</li>
+      <li>数据转换和清洗</li>
+      <li>写入源数据表</li>
+      <li>定时从结果表读取数据回写到生产库</li>
+    </ul>
+  </div>
+
+  <div style="background: white; padding: 16px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 16px;">
+    <h4 style="margin-top: 0;">核心模块</h4>
+    <pre style="background: #f9f9f9; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 12px;">data_ingestion_service/
+├── main.py
+├── config.py
+├── api/
+│   └── routes.py           # 同步管理 API
+├── ingestion/
+│   ├── fetcher.py          # 数据拉取
+│   ├── transformer.py      # 数据转换
+│   └── writer.py           # 数据写入
+├── sync/
+│   └── result_sync.py      # 结果回写
+└── db/
+    ├── source_connection.py    # 生产库连接
+    └── target_connection.py    # 中间表连接</pre>
+  </div>
+
+  <div style="background: #fff3e0; padding: 16px; border-radius: 4px;">
+    <h4 style="margin-top: 0;">配置示例 (config.yaml)</h4>
+    <pre style="background: white; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 12px;">service:
+  port: 8003
+
+target_database:  # 中间表
+  type: postgresql
+  host: localhost
+  port: 5432
+  database: eval_system
+  user: ${DB_USER}
+  password: ${DB_PASSWORD}
+
+sync:
+  ingestion_interval_seconds: 3600  # 每小时拉取一次
+  result_sync_interval_seconds: 1800  # 每 30 分钟回写一次
+  batch_size: 500</pre>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>4. 错误处理机制</h3>
+
+  <div style="background: #ffebee; padding: 16px; border-radius: 4px; margin-bottom: 12px;">
+    <h4 style="margin-top: 0;">评估服务错误处理</h4>
+    <ul style="line-height: 1.8; margin-bottom: 0;">
+      <li><strong>LLM API 超时：</strong>重试 3 次，指数退避（1s, 2s, 4s）</li>
+      <li><strong>LLM API 限流：</strong>等待并重试，记录到任务表</li>
+      <li><strong>评估失败：</strong>记录错误信息到 eval_tasks.error_message，状态设为 failed</li>
+      <li><strong>超过最大重试：</strong>发送到死信队列，触发告警</li>
+    </ul>
+  </div>
+
+  <div style="background: #fff3e0; padding: 16px; border-radius: 4px; margin-bottom: 12px;">
+    <h4 style="margin-top: 0;">调度层错误处理</h4>
+    <ul style="line-height: 1.8; margin-bottom: 0;">
+      <li><strong>数据库连接失败：</strong>重试连接，记录日志</li>
+      <li><strong>队列发送失败：</strong>重试发送，超时后回滚任务状态</li>
+      <li><strong>无可用数据：</strong>跳过本次评估，记录日志</li>
+      <li><strong>并发任务过多：</strong>限流，等待队列消费</li>
+    </ul>
+  </div>
+
+  <div style="background: #e8f5e9; padding: 16px; border-radius: 4px;">
+    <h4 style="margin-top: 0;">数据获取服务错误处理</h4>
+    <ul style="line-height: 1.8; margin-bottom: 0;">
+      <li><strong>生产库连接失败：</strong>重试连接，超时后告警</li>
+      <li><strong>SQL 执行失败：</strong>记录错误，跳过本次同步</li>
+      <li><strong>数据转换失败：</strong>记录失败记录，继续处理其他数据</li>
+      <li><strong>回写失败：</strong>重试 3 次，失败后记录到失败表</li>
+    </ul>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>5. 监控和日志</h3>
+
+  <div style="background: #e3f2fd; padding: 16px; border-radius: 4px;">
+    <h4 style="margin-top: 0;">关键指标</h4>
+    <ul style="line-height: 1.8; margin-bottom: 0;">
+      <li><strong>评估服务：</strong>任务处理速率、LLM 调用延迟、错误率、队列积压</li>
+      <li><strong>调度层：</strong>扫描周期、任务创建数、数据库查询延迟</li>
+      <li><strong>数据获取：</strong>同步记录数、失败记录数、同步延迟</li>
+      <li><strong>队列：</strong>队列长度、消息处理速率、死信队列大小</li>
+    </ul>
+  </div>
+</div>
+
+<p style="margin-top: 24px; text-align: center; color: #666;">服务设计是否完整？</p>

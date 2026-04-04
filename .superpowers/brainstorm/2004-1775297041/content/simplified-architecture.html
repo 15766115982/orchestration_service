@@ -1,0 +1,138 @@
+<h2>简化架构设计</h2>
+<p class="subtitle">去掉消息队列，直接调用模式</p>
+
+<div style="background: white; padding: 24px; border-radius: 8px; margin: 24px 0;">
+<svg viewBox="0 0 1000 600" style="width: 100%; height: auto;">
+  <!-- 数据源 -->
+  <rect x="50" y="50" width="150" height="80" fill="#e3f2fd" stroke="#1976d2" stroke-width="2" rx="4"/>
+  <text x="125" y="85" text-anchor="middle" font-size="14" font-weight="bold">生产数据库</text>
+  <text x="125" y="105" text-anchor="middle" font-size="12" fill="#666">对话日志/Trace</text>
+
+  <!-- 数据获取服务 -->
+  <rect x="50" y="200" width="150" height="100" fill="#fff3e0" stroke="#f57c00" stroke-width="2" rx="4"/>
+  <text x="125" y="230" text-anchor="middle" font-size="14" font-weight="bold">数据获取服务</text>
+  <text x="125" y="250" text-anchor="middle" font-size="11" fill="#666">• SQL 查询</text>
+  <text x="125" y="268" text-anchor="middle" font-size="11" fill="#666">• 数据转换</text>
+  <text x="125" y="286" text-anchor="middle" font-size="11" fill="#666">• 定时同步</text>
+
+  <!-- 中间表 -->
+  <rect x="300" y="180" width="180" height="140" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2" rx="4"/>
+  <text x="390" y="210" text-anchor="middle" font-size="14" font-weight="bold">中间表（数据库）</text>
+  <text x="390" y="235" text-anchor="middle" font-size="12" fill="#666">用例表 (test_cases)</text>
+  <text x="390" y="255" text-anchor="middle" font-size="12" fill="#666">源数据表 (source_data)</text>
+  <text x="390" y="275" text-anchor="middle" font-size="12" fill="#666">结果表 (eval_results)</text>
+  <text x="390" y="295" text-anchor="middle" font-size="12" fill="#666">任务表 (eval_tasks)</text>
+
+  <!-- 调度层服务 -->
+  <rect x="300" y="380" width="180" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2" rx="4"/>
+  <text x="390" y="410" text-anchor="middle" font-size="14" font-weight="bold">调度层服务</text>
+  <text x="390" y="435" text-anchor="middle" font-size="11" fill="#666">• 定时扫描用例</text>
+  <text x="390" y="453" text-anchor="middle" font-size="11" fill="#666">• 获取待评估数据</text>
+  <text x="390" y="471" text-anchor="middle" font-size="11" fill="#666">• HTTP 调用评估服务</text>
+  <text x="390" y="489" text-anchor="middle" font-size="11" fill="#666">• 批量/并发处理</text>
+  <text x="390" y="507" text-anchor="middle" font-size="11" fill="#666">• 写入结果</text>
+
+  <!-- 评估服务 -->
+  <rect x="600" y="200" width="150" height="140" fill="#e0f7fa" stroke="#0097a7" stroke-width="2" rx="4"/>
+  <text x="675" y="230" text-anchor="middle" font-size="14" font-weight="bold">评估服务</text>
+  <text x="675" y="250" text-anchor="middle" font-size="11" fill="#666">• 指标计算</text>
+  <text x="675" y="268" text-anchor="middle" font-size="11" fill="#666">• LLM 调用</text>
+  <text x="675" y="286" text-anchor="middle" font-size="11" fill="#666">• 同步返回结果</text>
+  <text x="675" y="304" text-anchor="middle" font-size="11" fill="#666">• 支持多模型</text>
+  <text x="675" y="322" text-anchor="middle" font-size="11" fill="#666">• 无状态服务</text>
+
+  <!-- LLM 提供商 -->
+  <rect x="820" y="50" width="150" height="80" fill="#fff9c4" stroke="#f9a825" stroke-width="2" rx="4"/>
+  <text x="895" y="85" text-anchor="middle" font-size="14" font-weight="bold">LLM 提供商</text>
+  <text x="895" y="105" text-anchor="middle" font-size="11" fill="#666">OpenAI/Anthropic/本地</text>
+
+  <!-- 箭头 -->
+  <!-- 数据源 -> 数据获取服务 -->
+  <path d="M 125 130 L 125 200" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="135" y="165" font-size="10" fill="#666">定时拉取</text>
+
+  <!-- 数据获取服务 -> 中间表 -->
+  <path d="M 200 250 L 300 250" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="230" y="245" font-size="10" fill="#666">写入源数据</text>
+
+  <!-- 中间表 -> 调度层 -->
+  <path d="M 390 320 L 390 380" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="400" y="350" font-size="10" fill="#666">读取用例/数据</text>
+
+  <!-- 调度层 -> 评估服务 -->
+  <path d="M 480 450 L 600 300" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="520" y="370" font-size="10" fill="#666">HTTP 批量调用</text>
+
+  <!-- 评估服务 -> LLM -->
+  <path d="M 750 200 L 870 130" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="790" y="160" font-size="10" fill="#666">调用评估</text>
+
+  <!-- 评估服务 -> 调度层 (返回) -->
+  <path d="M 600 280 L 480 470" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+  <text x="520" y="390" font-size="10" fill="#666">返回结果</text>
+
+  <!-- 调度层 -> 中间表 (写入结果) -->
+  <path d="M 390 380 L 390 320" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="400" y="350" font-size="10" fill="#666">写入结果</text>
+
+  <!-- 中间表 -> 数据获取服务 (回写) -->
+  <path d="M 300 220 L 200 220" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="230" y="215" font-size="10" fill="#666">读取结果回写</text>
+
+  <!-- 箭头定义 -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+    </marker>
+  </defs>
+</svg>
+</div>
+
+<div class="section">
+  <h3>核心变化</h3>
+  <ul style="line-height: 1.8;">
+    <li><strong>去掉消息队列：</strong>调度层直接通过 HTTP 调用评估服务</li>
+    <li><strong>同步处理：</strong>评估服务接收请求后立即处理并返回结果</li>
+    <li><strong>批量并发：</strong>调度层使用异步 HTTP 客户端（如 httpx）并发调用评估服务</li>
+    <li><strong>简化部署：</strong>无需部署和维护 Redis/RabbitMQ</li>
+    <li><strong>任务表保留：</strong>用于跟踪评估状态和重试逻辑</li>
+  </ul>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>调度层批量处理流程</h3>
+  <ol style="line-height: 1.8;">
+    <li>定时扫描用例表，获取需要评估的用例</li>
+    <li>从源数据表获取未评估数据（批量，如 100 条）</li>
+    <li>为每条数据的每个指标创建任务记录（状态：pending）</li>
+    <li>使用异步 HTTP 客户端并发调用评估服务（控制并发数，如 10）</li>
+    <li>接收评估结果，写入结果表，更新任务状态（completed/failed）</li>
+    <li>更新源数据表的 is_evaluated 标记</li>
+  </ol>
+</div>
+
+<div class="section" style="margin-top: 24px; background: #fff3e0; padding: 16px; border-radius: 4px;">
+  <h3 style="margin-top: 0;">权衡说明</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+    <div>
+      <h4>优势</h4>
+      <ul style="line-height: 1.8;">
+        <li>架构简单，易于理解和维护</li>
+        <li>无需额外中间件</li>
+        <li>调试方便，请求链路清晰</li>
+        <li>适合中小规模评估任务</li>
+      </ul>
+    </div>
+    <div>
+      <h4>劣势</h4>
+      <ul style="line-height: 1.8;">
+        <li>调度层需要等待评估完成</li>
+        <li>评估服务故障会直接影响调度层</li>
+        <li>需要在调度层实现重试逻辑</li>
+        <li>横向扩展需要负载均衡器</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<p style="margin-top: 24px; text-align: center; color: #666;">简化后的架构是否符合需求？</p>

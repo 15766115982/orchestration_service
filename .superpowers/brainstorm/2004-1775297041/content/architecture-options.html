@@ -1,0 +1,96 @@
+<h2>选择架构方案</h2>
+<p class="subtitle">考虑性能、可靠性和实现复杂度</p>
+
+<div class="options">
+  <div class="option" data-choice="async-queue" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>异步消息队列架构（推荐）</h3>
+      <p><strong>流程：</strong>调度层 → 消息队列 → 评估服务 → 结果表</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros">
+          <h4>优势</h4>
+          <ul>
+            <li>评估服务可横向扩展（多实例消费队列）</li>
+            <li>自动重试和容错机制</li>
+            <li>调度层不会因评估慢而阻塞</li>
+            <li>支持优先级队列</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>劣势</h4>
+          <ul>
+            <li>需要引入消息队列（Redis/RabbitMQ）</li>
+            <li>实现复杂度较高</li>
+            <li>调试相对困难</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="sync-http" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>同步 HTTP 调用架构</h3>
+      <p><strong>流程：</strong>调度层 HTTP 调用 → 评估服务 → 返回结果 → 写入结果表</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros">
+          <h4>优势</h4>
+          <ul>
+            <li>实现简单直接</li>
+            <li>无需额外中间件</li>
+            <li>调试容易</li>
+            <li>适合快速原型验证</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>劣势</h4>
+          <ul>
+            <li>LLM 调用慢时会阻塞调度层</li>
+            <li>批量评估效率低</li>
+            <li>容错能力弱（需手动实现重试）</li>
+            <li>难以横向扩展</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="hybrid" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>混合架构</h3>
+      <p><strong>流程：</strong>调度层 → 评估服务（异步接口）→ 后台任务 → 结果表</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros">
+          <h4>优势</h4>
+          <ul>
+            <li>调度层立即返回（提交任务ID）</li>
+            <li>评估服务内部管理任务队列</li>
+            <li>无需外部消息队列</li>
+            <li>支持任务状态查询</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>劣势</h4>
+          <ul>
+            <li>评估服务需要实现任务管理</li>
+            <li>横向扩展需要共享任务存储</li>
+            <li>复杂度介于 A 和 B 之间</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 32px;">
+  <h3>推荐方案 A 的理由</h3>
+  <ul>
+    <li><strong>LLM 调用耗时长：</strong>单次评估可能需要几秒到几十秒，异步处理避免阻塞</li>
+    <li><strong>批量处理需求：</strong>可能同时评估数百条数据，消息队列天然支持批量消费</li>
+    <li><strong>可扩展性：</strong>评估服务可以部署多个实例，自动负载均衡</li>
+    <li><strong>生产级可靠性：</strong>消息队列提供持久化、重试、死信队列等机制</li>
+  </ul>
+</div>

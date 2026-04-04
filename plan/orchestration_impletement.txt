@@ -1,0 +1,4 @@
+请阅读'D:\claude\services\orchestration\docs\superpowers\specs\2026-04-04-llm-evaluation-system-design.md'.
+然后帮我实现其中的调度层系统。
+注意：
+1. 由于中间表存储暂未确定，你可以先用MySQL模拟中间表。

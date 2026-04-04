@@ -1,0 +1,113 @@
+<h2>系统架构图</h2>
+<p class="subtitle">基于异步消息队列的微服务架构</p>
+
+<div style="background: white; padding: 24px; border-radius: 8px; margin: 24px 0;">
+<svg viewBox="0 0 1000 700" style="width: 100%; height: auto;">
+  <!-- 数据源 -->
+  <rect x="50" y="50" width="150" height="80" fill="#e3f2fd" stroke="#1976d2" stroke-width="2" rx="4"/>
+  <text x="125" y="85" text-anchor="middle" font-size="14" font-weight="bold">生产数据库</text>
+  <text x="125" y="105" text-anchor="middle" font-size="12" fill="#666">对话日志/Trace</text>
+
+  <!-- 数据获取服务 -->
+  <rect x="50" y="200" width="150" height="100" fill="#fff3e0" stroke="#f57c00" stroke-width="2" rx="4"/>
+  <text x="125" y="230" text-anchor="middle" font-size="14" font-weight="bold">数据获取服务</text>
+  <text x="125" y="250" text-anchor="middle" font-size="11" fill="#666">• SQL 查询</text>
+  <text x="125" y="268" text-anchor="middle" font-size="11" fill="#666">• 数据转换</text>
+  <text x="125" y="286" text-anchor="middle" font-size="11" fill="#666">• 定时同步</text>
+
+  <!-- 中间表 -->
+  <rect x="300" y="180" width="180" height="140" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2" rx="4"/>
+  <text x="390" y="210" text-anchor="middle" font-size="14" font-weight="bold">中间表（数据库）</text>
+  <text x="390" y="235" text-anchor="middle" font-size="12" fill="#666">用例表 (test_cases)</text>
+  <text x="390" y="255" text-anchor="middle" font-size="12" fill="#666">源数据表 (source_data)</text>
+  <text x="390" y="275" text-anchor="middle" font-size="12" fill="#666">结果表 (eval_results)</text>
+  <text x="390" y="295" text-anchor="middle" font-size="12" fill="#666">任务表 (eval_tasks)</text>
+
+  <!-- 调度层服务 -->
+  <rect x="300" y="380" width="180" height="120" fill="#e8f5e9" stroke="#388e3c" stroke-width="2" rx="4"/>
+  <text x="390" y="410" text-anchor="middle" font-size="14" font-weight="bold">调度层服务</text>
+  <text x="390" y="435" text-anchor="middle" font-size="11" fill="#666">• 定时扫描用例</text>
+  <text x="390" y="453" text-anchor="middle" font-size="11" fill="#666">• 获取待评估数据</text>
+  <text x="390" y="471" text-anchor="middle" font-size="11" fill="#666">• 发送评估任务</text>
+  <text x="390" y="489" text-anchor="middle" font-size="11" fill="#666">• 更新任务状态</text>
+
+  <!-- 消息队列 -->
+  <rect x="570" y="380" width="150" height="120" fill="#fce4ec" stroke="#c2185b" stroke-width="2" rx="4"/>
+  <text x="645" y="410" text-anchor="middle" font-size="14" font-weight="bold">消息队列</text>
+  <text x="645" y="430" text-anchor="middle" font-size="12" fill="#666">Redis/RabbitMQ</text>
+  <text x="645" y="455" text-anchor="middle" font-size="11" fill="#666">• 评估任务队列</text>
+  <text x="645" y="473" text-anchor="middle" font-size="11" fill="#666">• 结果回写队列</text>
+  <text x="645" y="491" text-anchor="middle" font-size="11" fill="#666">• 死信队列</text>
+
+  <!-- 评估服务 -->
+  <rect x="800" y="200" width="150" height="140" fill="#e0f7fa" stroke="#0097a7" stroke-width="2" rx="4"/>
+  <text x="875" y="230" text-anchor="middle" font-size="14" font-weight="bold">评估服务</text>
+  <text x="875" y="250" text-anchor="middle" font-size="11" fill="#666">• 指标计算</text>
+  <text x="875" y="268" text-anchor="middle" font-size="11" fill="#666">• LLM 调用</text>
+  <text x="875" y="286" text-anchor="middle" font-size="11" fill="#666">• 多实例部署</text>
+  <text x="875" y="304" text-anchor="middle" font-size="11" fill="#666">• 支持多模型</text>
+  <text x="875" y="322" text-anchor="middle" font-size="11" fill="#666">• 异步消费队列</text>
+
+  <!-- LLM 提供商 -->
+  <rect x="800" y="50" width="150" height="80" fill="#fff9c4" stroke="#f9a825" stroke-width="2" rx="4"/>
+  <text x="875" y="85" text-anchor="middle" font-size="14" font-weight="bold">LLM 提供商</text>
+  <text x="875" y="105" text-anchor="middle" font-size="11" fill="#666">OpenAI/Anthropic/本地</text>
+
+  <!-- 箭头 -->
+  <!-- 数据源 -> 数据获取服务 -->
+  <path d="M 125 130 L 125 200" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="135" y="165" font-size="10" fill="#666">定时拉取</text>
+
+  <!-- 数据获取服务 -> 中间表 -->
+  <path d="M 200 250 L 300 250" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="230" y="245" font-size="10" fill="#666">写入源数据</text>
+
+  <!-- 中间表 -> 调度层 -->
+  <path d="M 390 320 L 390 380" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="400" y="350" font-size="10" fill="#666">读取用例/数据</text>
+
+  <!-- 调度层 -> 消息队列 -->
+  <path d="M 480 440 L 570 440" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="500" y="435" font-size="10" fill="#666">发送任务</text>
+
+  <!-- 消息队列 -> 评估服务 -->
+  <path d="M 720 420 L 800 350" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="740" y="380" font-size="10" fill="#666">消费任务</text>
+
+  <!-- 评估服务 -> LLM -->
+  <path d="M 875 200 L 875 130" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="885" y="165" font-size="10" fill="#666">调用评估</text>
+
+  <!-- 评估服务 -> 消息队列 (结果) -->
+  <path d="M 800 310 L 720 460" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="740" y="390" font-size="10" fill="#666">返回结果</text>
+
+  <!-- 消息队列 -> 中间表 (结果回写) -->
+  <path d="M 570 460 L 480 280" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="500" y="370" font-size="10" fill="#666">写入结果</text>
+
+  <!-- 中间表 -> 数据获取服务 (回写) -->
+  <path d="M 300 220 L 200 220" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="230" y="215" font-size="10" fill="#666">读取结果回写</text>
+
+  <!-- 箭头定义 -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+    </marker>
+  </defs>
+</svg>
+</div>
+
+<div class="section">
+  <h3>核心流程</h3>
+  <ol style="line-height: 1.8;">
+    <li><strong>数据采集：</strong>数据获取服务定时从生产数据库拉取数据，写入源数据表</li>
+    <li><strong>任务调度：</strong>调度层每 30 分钟扫描用例表，根据评估周期判断是否需要评估</li>
+    <li><strong>任务分发：</strong>调度层从源数据表获取未评估数据，组装任务发送到消息队列</li>
+    <li><strong>异步评估：</strong>评估服务（多实例）从队列消费任务，调用 LLM 进行评估</li>
+    <li><strong>结果回写：</strong>评估结果通过队列写回结果表，数据获取服务同步回生产库</li>
+  </ol>
+</div>
+
+<p style="margin-top: 24px; text-align: center; color: #666;">这个架构看起来合理吗？</p>
