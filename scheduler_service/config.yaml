@@ -1,0 +1,20 @@
+service:
+  port: 8002
+  host: "0.0.0.0"
+
+database:
+  url: "mysql+pymysql://root:root@localhost:3306/eval_system"
+
+scheduler:
+  scan_interval_seconds: 1800
+  batch_size: 100
+  max_concurrent_requests: 10
+  request_timeout: 120
+
+evaluation_service:
+  base_url: "http://localhost:8001"
+  retry_attempts: 3
+  retry_delay_seconds: 5
+
+mock_eval:
+  enabled: true
