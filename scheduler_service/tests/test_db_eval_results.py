@@ -1,7 +1,7 @@
 import pytest
 
 from scheduler_service.db.eval_results import EvalResultRepo
-from scheduler_service.db.tables import TestCase, SourceData, EvalTask
+from scheduler_service.models.tables import TestCase, SourceData, EvalTask
 
 
 def test_create_result(db_session):

@@ -3,7 +3,7 @@ import logging
 
 import httpx
 
-from scheduler_service.models import EvalRequest, EvalResponse
+from scheduler_service.schemas import EvalRequest, EvalResponse
 
 logger = logging.getLogger(__name__)
 

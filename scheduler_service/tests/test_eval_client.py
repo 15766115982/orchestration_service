@@ -3,7 +3,7 @@ import httpx
 import asyncio
 
 from scheduler_service.http_client.eval_client import EvalClient
-from scheduler_service.models import EvalRequest, EvalTestCasePayload, EvalResponse
+from scheduler_service.schemas import EvalRequest, EvalTestCasePayload, EvalResponse
 
 
 def test_call_evaluate_success():

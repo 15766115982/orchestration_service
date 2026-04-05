@@ -1,5 +1,5 @@
 from scheduler_service.db.source_data import SourceDataRepo
-from scheduler_service.db.tables import TestCase
+from scheduler_service.models.tables import TestCase
 
 
 def test_get_unevaluated(db_session):

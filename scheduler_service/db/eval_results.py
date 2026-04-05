@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from scheduler_service.db.tables import EvalResult
+from scheduler_service.models.tables import EvalResult
 
 
 class EvalResultRepo:

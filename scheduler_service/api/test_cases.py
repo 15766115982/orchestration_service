@@ -3,7 +3,7 @@ import re
 from fastapi import APIRouter, Request, HTTPException, Query
 
 from scheduler_service.db.test_cases import TestCaseRepo
-from scheduler_service.models import (
+from scheduler_service.schemas import (
     TestCaseCreate,
     TestCaseUpdate,
     TestCaseResponse,

@@ -1,7 +1,7 @@
 from sqlalchemy import select, and_
 from sqlalchemy.orm import Session
 
-from scheduler_service.db.tables import SourceData
+from scheduler_service.models.tables import SourceData
 
 
 class SourceDataRepo:

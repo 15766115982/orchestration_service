@@ -3,7 +3,7 @@ import httpx
 import asyncio
 import json
 
-from scheduler_service.db.tables import TestCase, SourceData
+from scheduler_service.models.tables import TestCase, SourceData
 from scheduler_service.db.source_data import SourceDataRepo
 from scheduler_service.http_client.eval_client import EvalClient
 from scheduler_service.scheduler.evaluator import Evaluator

@@ -19,7 +19,7 @@ class Database:
         )
 
     def create_tables(self):
-        from scheduler_service.db.tables import Base
+        from scheduler_service.models.tables import Base
         Base.metadata.create_all(self.engine)
 
     def close(self):
