@@ -14,6 +14,12 @@ logger = logging.getLogger(__name__)
 
 
 class Evaluator:
+    """Evaluation execution engine.
+
+    Handles concurrent execution of evaluation tasks using the eval client.
+    Uses repository layer for data access.
+    """
+
     def __init__(
         self,
         session: Session,
@@ -26,10 +32,14 @@ class Evaluator:
         self.semaphore = asyncio.Semaphore(max_concurrent)
         self.batch_size = batch_size
 
+        # Initialize repositories
+        self.source_data_repo = SourceDataRepo(session)
+        self.eval_task_repo = EvalTaskRepo(session)
+        self.eval_result_repo = EvalResultRepo(session)
+
     async def evaluate_test_case(self, test_case: TestCase) -> int:
         """Run evaluation for a single test case. Returns number of tasks created."""
-        sd_repo = SourceDataRepo(self.session)
-        source_items = sd_repo.get_unevaluated(
+        source_items = self.source_data_repo.get_unevaluated(
             test_case_id=test_case.id, limit=self.batch_size
         )
 
@@ -45,11 +55,10 @@ class Evaluator:
         )
 
         # Create eval tasks for each source item x metric
-        task_repo = EvalTaskRepo(self.session)
         eval_tasks = []
         for sd in source_items:
             for metric in test_case.metrics:
-                task = task_repo.create(
+                task = self.eval_task_repo.create(
                     source_guid=sd.guid,
                     test_case_id=test_case.id,
                     metric=metric,
@@ -60,7 +69,7 @@ class Evaluator:
         async def run_single(eval_task, source_data):
             async with self.semaphore:
                 try:
-                    task_repo.update_status(eval_task.task_id, "processing")
+                    self.eval_task_repo.update_status(eval_task.task_id, "processing")
                     request = EvalRequest(
                         task_id=eval_task.task_id,
                         metric=eval_task.metric,
@@ -75,8 +84,7 @@ class Evaluator:
                     )
                     response = await self.eval_client.evaluate(request)
 
-                    result_repo = EvalResultRepo(self.session)
-                    result_repo.create(
+                    self.eval_result_repo.create(
                         task_id=eval_task.task_id,
                         source_guid=source_data.guid,
                         metric=eval_task.metric,
@@ -86,7 +94,7 @@ class Evaluator:
                         model_used=response.model_used,
                         eval_duration_ms=response.eval_duration_ms,
                     )
-                    task_repo.update_status(eval_task.task_id, "completed")
+                    self.eval_task_repo.update_status(eval_task.task_id, "completed")
 
                 except Exception as e:
                     logger.error(
@@ -94,7 +102,7 @@ class Evaluator:
                         eval_task.task_id,
                         str(e),
                     )
-                    task_repo.update_status(
+                    self.eval_task_repo.update_status(
                         eval_task.task_id, "failed", error_message=str(e)
                     )
 
@@ -105,7 +113,7 @@ class Evaluator:
 
         # Mark source data as evaluated if all metrics completed
         for sd in source_items:
-            if task_repo.all_metrics_completed(sd.guid):
-                sd_repo.mark_evaluated(sd.guid)
+            if self.eval_task_repo.all_metrics_completed(sd.guid):
+                self.source_data_repo.mark_evaluated(sd.guid)
 
         return len(eval_tasks)
