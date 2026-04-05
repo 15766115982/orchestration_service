@@ -44,9 +44,11 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
     # Register routes
     from scheduler_service.api.test_cases import router as tc_router
-    from scheduler_service.api.evaluation import router as eval_router
+    from scheduler_service.api.triggers import router as triggers_router
+    from scheduler_service.api.tasks import router as tasks_router
     app.include_router(tc_router)
-    app.include_router(eval_router)
+    app.include_router(triggers_router)
+    app.include_router(tasks_router)
 
     if config.mock_eval.enabled:
         from scheduler_service.api.mock_eval import router as mock_router
