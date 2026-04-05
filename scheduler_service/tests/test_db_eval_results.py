@@ -1,6 +1,6 @@
 import pytest
 
-from scheduler_service.db.eval_results import EvalResultRepo
+from scheduler_service.repositories.eval_result_repo import EvalResultRepo
 from scheduler_service.models.tables import TestCase, SourceData, EvalTask
 
 

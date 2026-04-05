@@ -1,4 +1,4 @@
-from scheduler_service.db.source_data import SourceDataRepo
+from scheduler_service.repositories.source_data_repo import SourceDataRepo
 from scheduler_service.models.tables import TestCase
 
 

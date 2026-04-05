@@ -4,8 +4,8 @@ import logging
 import httpx
 from fastapi import APIRouter, Request, HTTPException
 
-from scheduler_service.db.test_cases import TestCaseRepo
-from scheduler_service.db.eval_tasks import EvalTaskRepo
+from scheduler_service.repositories.test_case_repo import TestCaseRepo
+from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
 from scheduler_service.http_client.eval_client import EvalClient
 from scheduler_service.scheduler.evaluator import Evaluator
 from scheduler_service.schemas import (

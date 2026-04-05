@@ -1,6 +1,6 @@
 import pytest
 
-from scheduler_service.db.test_cases import TestCaseRepo
+from scheduler_service.repositories.test_case_repo import TestCaseRepo
 
 
 def test_create_test_case(db_session):

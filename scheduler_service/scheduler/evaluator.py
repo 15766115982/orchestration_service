@@ -4,9 +4,9 @@ import logging
 from sqlalchemy.orm import Session
 
 from scheduler_service.models.tables import TestCase
-from scheduler_service.db.source_data import SourceDataRepo
-from scheduler_service.db.eval_tasks import EvalTaskRepo
-from scheduler_service.db.eval_results import EvalResultRepo
+from scheduler_service.repositories.source_data_repo import SourceDataRepo
+from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
+from scheduler_service.repositories.eval_result_repo import EvalResultRepo
 from scheduler_service.http_client.eval_client import EvalClient
 from scheduler_service.schemas import EvalRequest, EvalTestCasePayload
 
