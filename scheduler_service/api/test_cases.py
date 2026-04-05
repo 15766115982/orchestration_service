@@ -10,7 +10,7 @@ from scheduler_service.schemas.test_case import (
     TestCaseCreatedResponse,
     DuplicateProjectError,
 )
-from scheduler_service.schemas import PaginatedResponse
+from scheduler_service.schemas.common import PaginatedResponse
 
 router = APIRouter(prefix="/api/v1/test-cases", tags=["test-cases"])
 
@@ -53,7 +53,7 @@ def get_test_case(test_case_id: str, request: Request):
         return TestCaseResponse.model_validate(tc)
 
 
-@router.get("", response_model=PaginatedResponse)
+@router.get("", response_model=PaginatedResponse[TestCaseResponse])
 def list_test_cases(
     request: Request,
     is_active: bool | None = Query(None),

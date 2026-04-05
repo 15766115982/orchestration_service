@@ -1,5 +1,3 @@
-from pydantic import BaseModel
-
 from scheduler_service.schemas.test_case import (
     TestCaseCreate,
     TestCaseUpdate,
@@ -15,15 +13,7 @@ from scheduler_service.schemas.evaluation import (
     EvalRequest,
     EvalResponse,
 )
-
-
-# --- Pagination (will be moved in Task 5) ---
-
-class PaginatedResponse(BaseModel):
-    items: list[TestCaseResponse]
-    page: int
-    page_size: int
-    total: int
+from scheduler_service.schemas.common import PaginatedResponse
 
 
 __all__ = [
