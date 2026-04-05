@@ -1,0 +1,5 @@
+Please execute the remaining─tasks (Tasks─2-19) using the superpowers:subagent-driven-development skill.
+Start from Task 2 and work through each task sequentially with the two-stage review process (spec compliance review, then code quality review).
+Working directory: D:\claude\services\orchestration\scheduler_service
+Context: This is a comprehensive refactoring from a flat structure to a classic 4-layer architecture (API, Core,Repository, Models). 
+The design spec is at D:\claude\services\orchestration\scheduler_service\docs\superpowers\specs\2026-04-05-scheduler-refactoring-design.md if you need architectural context.

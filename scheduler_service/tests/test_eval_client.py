@@ -2,7 +2,7 @@ import pytest
 import httpx
 import asyncio
 
-from scheduler_service.http_client.eval_client import EvalClient
+from scheduler_service.clients.eval_client import EvalClient
 from scheduler_service.schemas import EvalRequest, EvalTestCasePayload, EvalResponse
 
 

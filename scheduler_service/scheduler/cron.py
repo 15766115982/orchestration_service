@@ -7,7 +7,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from scheduler_service.config import AppConfig
 from scheduler_service.database import Database
 from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.http_client.eval_client import EvalClient
+from scheduler_service.clients.eval_client import EvalClient
 from scheduler_service.scheduler.evaluator import Evaluator
 
 logger = logging.getLogger(__name__)
