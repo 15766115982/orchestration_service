@@ -61,7 +61,7 @@ database:
 ```bash
 cd ..
 source scheduler_service/.venv/Scripts/activate
-python -m scheduler_service.main
+python -m main
 ```
 
 **启动日志：**
@@ -155,7 +155,7 @@ error: Microsoft Visual C++ 14.0 or greater is required.
 ModuleNotFoundError: No module named 'scheduler_service'
 ```
 
-**原因：** 在项目目录内运行 `python -m scheduler_service.main` 导致 Python 无法正确识别包结构
+**原因：** 在项目目录内运行 `python -m main` 导致 Python 无法正确识别包结构
 
 **解决方案：** 从项目父目录运行命令
 

@@ -60,7 +60,7 @@ export DATABASE_URL="mysql+pymysql://user:pass@localhost:3306/eval_system"
 
 # 4. 启动服务
 cd ..
-python -m scheduler_service.main
+python -m main
 ```
 
 ### 方法二：SQLite 安装（推荐用于本地开发和 Windows 环境）
@@ -94,7 +94,7 @@ pip install pydantic-core==2.41.5
 
 # 6. 启动服务
 cd ..
-python -m scheduler_service.main
+python -m main
 ```
 
 #### 自动化脚本（Windows）
@@ -166,7 +166,7 @@ COPY . .
 EXPOSE 8002
 
 # 启动服务
-CMD ["python", "-m", "scheduler_service.main"]
+CMD ["python", "-m", "main"]
 ```
 
 #### docker-compose.yml
@@ -230,7 +230,7 @@ ModuleNotFoundError: No module named 'scheduler_service'
 **解决方案：** 从项目父目录运行
 ```bash
 cd ..
-python -m scheduler_service.main
+python -m main
 ```
 
 ### 问题 3: pydantic 版本冲突
@@ -278,7 +278,7 @@ pip list | grep -E "(fastapi|uvicorn|sqlalchemy|pydantic)"
 
 # 2. 启动服务
 cd ..
-python -m scheduler_service.main
+python -m main
 
 # 3. 测试 API（新开终端）
 curl http://localhost:8002/api/v1/metrics

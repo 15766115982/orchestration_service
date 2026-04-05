@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, HTTPException
 
-from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
-from scheduler_service.schemas import TaskStatusResponse
+from repositories.eval_task_repo import EvalTaskRepo
+from schemas import TaskStatusResponse
 
 router = APIRouter(prefix="/api/v1", tags=["tasks"])
 

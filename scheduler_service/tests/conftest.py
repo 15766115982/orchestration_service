@@ -3,7 +3,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
-from scheduler_service.models.tables import Base
+from models.tables import Base
 
 
 @pytest.fixture

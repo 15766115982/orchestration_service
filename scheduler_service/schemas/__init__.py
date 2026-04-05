@@ -1,11 +1,11 @@
-from scheduler_service.schemas.test_case import (
+from schemas.test_case import (
     TestCaseCreate,
     TestCaseUpdate,
     TestCaseResponse,
     TestCaseCreatedResponse,
     DuplicateProjectError,
 )
-from scheduler_service.schemas.evaluation import (
+from schemas.evaluation import (
     TriggerEvaluationRequest,
     TriggerEvaluationResponse,
     TaskStatusResponse,
@@ -13,7 +13,7 @@ from scheduler_service.schemas.evaluation import (
     EvalRequest,
     EvalResponse,
 )
-from scheduler_service.schemas.common import PaginatedResponse
+from schemas.common import PaginatedResponse
 
 
 __all__ = [

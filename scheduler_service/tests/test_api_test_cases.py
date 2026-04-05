@@ -6,10 +6,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
-from scheduler_service.main import create_app
-from scheduler_service.config import AppConfig, DatabaseConfig, MockEvalConfig, SchedulerConfig
-from scheduler_service.models.tables import Base
-from scheduler_service.database import Database
+from main import create_app
+from config import AppConfig, DatabaseConfig, MockEvalConfig, SchedulerConfig
+from models.tables import Base
+from database import Database
 
 
 @pytest.fixture

@@ -2,8 +2,8 @@ import pytest
 import httpx
 import asyncio
 
-from scheduler_service.clients.eval_client import EvalClient
-from scheduler_service.schemas import EvalRequest, EvalTestCasePayload, EvalResponse
+from clients.eval_client import EvalClient
+from schemas import EvalRequest, EvalTestCasePayload, EvalResponse
 
 
 def test_call_evaluate_success():

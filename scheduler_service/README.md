@@ -22,7 +22,7 @@ pip install pydantic-core==2.41.5
 
 # 从父目录启动服务（默认端口 8002）
 cd ..
-python -m scheduler_service.main
+python -m main
 ```
 
 ### 方式二：使用 MySQL（生产环境）
@@ -36,7 +36,7 @@ export DATABASE_URL="mysql+pymysql://user:pass@localhost:3306/eval_system"
 
 # 启动服务（默认端口 8002）
 cd ..
-python -m scheduler_service.main
+python -m main
 ```
 
 服务启动后访问 http://localhost:8002/docs 查看 Swagger API 文档。

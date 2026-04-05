@@ -3,7 +3,7 @@ import time
 
 from fastapi import APIRouter
 
-from scheduler_service.schemas import EvalRequest, EvalResponse
+from schemas import EvalRequest, EvalResponse
 
 router = APIRouter()
 

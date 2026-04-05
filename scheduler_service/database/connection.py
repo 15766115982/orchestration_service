@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 
-from scheduler_service.config import AppConfig
+from config import AppConfig
 
 
 class Database:
@@ -19,7 +19,7 @@ class Database:
         )
 
     def create_tables(self):
-        from scheduler_service.models.tables import Base
+        from models.tables import Base
         Base.metadata.create_all(self.engine)
 
     def close(self):

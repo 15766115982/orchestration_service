@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scheduler-service"
+version = "0.1.0"
+description = "Scheduler Service for Evaluation System"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "sqlalchemy",
+    "pymysql",
+    "pyyaml",
+    "httpx",
+    "apscheduler",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["scheduler_service*"]

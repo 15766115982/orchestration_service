@@ -4,10 +4,10 @@ import logging
 import httpx
 from fastapi import APIRouter, Request, HTTPException
 
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.clients.eval_client import EvalClient
-from scheduler_service.scheduler.evaluator import Evaluator
-from scheduler_service.schemas import TriggerEvaluationRequest, TriggerEvaluationResponse
+from repositories.test_case_repo import TestCaseRepo
+from clients.eval_client import EvalClient
+from scheduler.evaluator import Evaluator
+from schemas import TriggerEvaluationRequest, TriggerEvaluationResponse
 
 logger = logging.getLogger(__name__)
 

@@ -1,7 +1,7 @@
 import pytest
 
-from scheduler_service.core.test_case_service import TestCaseService
-from scheduler_service.schemas.test_case import TestCaseCreate, TestCaseUpdate
+from core.test_case_service import TestCaseService
+from schemas.test_case import TestCaseCreate, TestCaseUpdate
 
 
 def test_create_test_case(db_session):

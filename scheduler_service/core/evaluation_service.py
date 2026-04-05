@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Session
 
-from scheduler_service.models.tables import EvalTask
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.repositories.source_data_repo import SourceDataRepo
-from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
+from models.tables import EvalTask
+from repositories.test_case_repo import TestCaseRepo
+from repositories.source_data_repo import SourceDataRepo
+from repositories.eval_task_repo import EvalTaskRepo
 
 
 class EvaluationService:

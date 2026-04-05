@@ -135,7 +135,7 @@ cp scheduler_service/db/tables.py scheduler_service/models/tables.py
 
 ```python
 # scheduler_service/models/__init__.py
-from scheduler_service.models.tables import Base, TestCase, SourceData, EvalTask, EvalResult
+from models.tables import Base, TestCase, SourceData, EvalTask, EvalResult
 
 __all__ = ["Base", "TestCase", "SourceData", "EvalTask", "EvalResult"]
 ```
@@ -143,79 +143,79 @@ __all__ = ["Base", "TestCase", "SourceData", "EvalTask", "EvalResult"]
 - [ ] **Step 3: Find all imports of db.tables**
 
 ```bash
-cd scheduler_service && grep -r "from scheduler_service.db.tables import" --include="*.py"
+cd scheduler_service && grep -r "from db.tables import" --include="*.py"
 ```
 
 - [ ] **Step 4: Update imports in db/test_cases.py**
 
 Replace:
 ```python
-from scheduler_service.db.tables import TestCase
+from db.tables import TestCase
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import TestCase
+from models.tables import TestCase
 ```
 
 - [ ] **Step 5: Update imports in db/source_data.py**
 
 Replace:
 ```python
-from scheduler_service.db.tables import SourceData
+from db.tables import SourceData
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import SourceData
+from models.tables import SourceData
 ```
 
 - [ ] **Step 6: Update imports in db/eval_tasks.py**
 
 Replace:
 ```python
-from scheduler_service.db.tables import EvalTask
+from db.tables import EvalTask
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import EvalTask
+from models.tables import EvalTask
 ```
 
 - [ ] **Step 7: Update imports in db/eval_results.py**
 
 Replace:
 ```python
-from scheduler_service.db.tables import EvalResult
+from db.tables import EvalResult
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import EvalResult
+from models.tables import EvalResult
 ```
 
 - [ ] **Step 8: Update imports in scheduler/evaluator.py**
 
 Replace:
 ```python
-from scheduler_service.db.tables import TestCase
+from db.tables import TestCase
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import TestCase
+from models.tables import TestCase
 ```
 
 - [ ] **Step 9: Update imports in db/connection.py**
 
 Replace:
 ```python
-from scheduler_service.db.tables import Base
+from db.tables import Base
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import Base
+from models.tables import Base
 ```
 
 - [ ] **Step 10: Run tests**
@@ -302,7 +302,7 @@ class DuplicateProjectError(BaseModel):
 
 ```python
 # scheduler_service/schemas/__init__.py
-from scheduler_service.schemas.test_case import (
+from schemas.test_case import (
     TestCaseCreate,
     TestCaseUpdate,
     TestCaseResponse,
@@ -323,7 +323,7 @@ __all__ = [
 
 Replace:
 ```python
-from scheduler_service.models import (
+from models import (
     TestCaseCreate,
     TestCaseUpdate,
     TestCaseResponse,
@@ -335,14 +335,14 @@ from scheduler_service.models import (
 
 With:
 ```python
-from scheduler_service.schemas.test_case import (
+from schemas.test_case import (
     TestCaseCreate,
     TestCaseUpdate,
     TestCaseResponse,
     TestCaseCreatedResponse,
     DuplicateProjectError,
 )
-from scheduler_service.schemas.common import PaginatedResponse
+from schemas.common import PaginatedResponse
 ```
 
 - [ ] **Step 4: Run tests**
@@ -429,14 +429,14 @@ class EvalResponse(BaseModel):
 
 ```python
 # scheduler_service/schemas/__init__.py
-from scheduler_service.schemas.test_case import (
+from schemas.test_case import (
     TestCaseCreate,
     TestCaseUpdate,
     TestCaseResponse,
     TestCaseCreatedResponse,
     DuplicateProjectError,
 )
-from scheduler_service.schemas.evaluation import (
+from schemas.evaluation import (
     TriggerEvaluationRequest,
     TriggerEvaluationResponse,
     TaskStatusResponse,
@@ -464,7 +464,7 @@ __all__ = [
 
 Replace:
 ```python
-from scheduler_service.models import (
+from models import (
     TriggerEvaluationRequest,
     TriggerEvaluationResponse,
     TaskStatusResponse,
@@ -473,7 +473,7 @@ from scheduler_service.models import (
 
 With:
 ```python
-from scheduler_service.schemas.evaluation import (
+from schemas.evaluation import (
     TriggerEvaluationRequest,
     TriggerEvaluationResponse,
     TaskStatusResponse,
@@ -484,24 +484,24 @@ from scheduler_service.schemas.evaluation import (
 
 Replace:
 ```python
-from scheduler_service.models import EvalRequest, EvalTestCasePayload
+from models import EvalRequest, EvalTestCasePayload
 ```
 
 With:
 ```python
-from scheduler_service.schemas.evaluation import EvalRequest, EvalTestCasePayload
+from schemas.evaluation import EvalRequest, EvalTestCasePayload
 ```
 
 - [ ] **Step 5: Update imports in http_client/eval_client.py**
 
 Replace:
 ```python
-from scheduler_service.models import EvalRequest, EvalResponse
+from models import EvalRequest, EvalResponse
 ```
 
 With:
 ```python
-from scheduler_service.schemas.evaluation import EvalRequest, EvalResponse
+from schemas.evaluation import EvalRequest, EvalResponse
 ```
 
 - [ ] **Step 6: Run tests**
@@ -532,7 +532,7 @@ git commit -m "refactor: extract evaluation schemas to schemas/evaluation.py"
 ```python
 # scheduler_service/schemas/common.py
 from pydantic import BaseModel
-from scheduler_service.schemas.test_case import TestCaseResponse
+from schemas.test_case import TestCaseResponse
 
 
 class PaginatedResponse(BaseModel):
@@ -546,14 +546,14 @@ class PaginatedResponse(BaseModel):
 
 ```python
 # scheduler_service/schemas/__init__.py
-from scheduler_service.schemas.test_case import (
+from schemas.test_case import (
     TestCaseCreate,
     TestCaseUpdate,
     TestCaseResponse,
     TestCaseCreatedResponse,
     DuplicateProjectError,
 )
-from scheduler_service.schemas.evaluation import (
+from schemas.evaluation import (
     TriggerEvaluationRequest,
     TriggerEvaluationResponse,
     TaskStatusResponse,
@@ -561,7 +561,7 @@ from scheduler_service.schemas.evaluation import (
     EvalRequest,
     EvalResponse,
 )
-from scheduler_service.schemas.common import PaginatedResponse
+from schemas.common import PaginatedResponse
 
 __all__ = [
     "TestCaseCreate",
@@ -625,12 +625,12 @@ cp db/test_cases.py repositories/test_case_repo.py
 
 Replace:
 ```python
-from scheduler_service.db.tables import TestCase
+from db.tables import TestCase
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import TestCase
+from models.tables import TestCase
 ```
 
 - [ ] **Step 3: Copy source_data.py to repositories/**
@@ -643,12 +643,12 @@ cp db/source_data.py repositories/source_data_repo.py
 
 Replace:
 ```python
-from scheduler_service.db.tables import SourceData
+from db.tables import SourceData
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import SourceData
+from models.tables import SourceData
 ```
 
 - [ ] **Step 5: Copy eval_tasks.py to repositories/**
@@ -661,12 +661,12 @@ cp db/eval_tasks.py repositories/eval_task_repo.py
 
 Replace:
 ```python
-from scheduler_service.db.tables import EvalTask
+from db.tables import EvalTask
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import EvalTask
+from models.tables import EvalTask
 ```
 
 - [ ] **Step 7: Copy eval_results.py to repositories/**
@@ -679,22 +679,22 @@ cp db/eval_results.py repositories/eval_result_repo.py
 
 Replace:
 ```python
-from scheduler_service.db.tables import EvalResult
+from db.tables import EvalResult
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import EvalResult
+from models.tables import EvalResult
 ```
 
 - [ ] **Step 9: Update repositories/__init__.py**
 
 ```python
 # repositories/__init__.py
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.repositories.source_data_repo import SourceDataRepo
-from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
-from scheduler_service.repositories.eval_result_repo import EvalResultRepo
+from repositories.test_case_repo import TestCaseRepo
+from repositories.source_data_repo import SourceDataRepo
+from repositories.eval_task_repo import EvalTaskRepo
+from repositories.eval_result_repo import EvalResultRepo
 
 __all__ = ["TestCaseRepo", "SourceDataRepo", "EvalTaskRepo", "EvalResultRepo"]
 ```
@@ -703,46 +703,46 @@ __all__ = ["TestCaseRepo", "SourceDataRepo", "EvalTaskRepo", "EvalResultRepo"]
 
 Replace:
 ```python
-from scheduler_service.db.test_cases import TestCaseRepo
+from db.test_cases import TestCaseRepo
 ```
 
 With:
 ```python
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
+from repositories.test_case_repo import TestCaseRepo
 ```
 
 - [ ] **Step 11: Update imports in api/evaluation.py**
 
 Replace:
 ```python
-from scheduler_service.db.test_cases import TestCaseRepo
-from scheduler_service.db.source_data import SourceDataRepo
-from scheduler_service.db.eval_tasks import EvalTaskRepo
+from db.test_cases import TestCaseRepo
+from db.source_data import SourceDataRepo
+from db.eval_tasks import EvalTaskRepo
 ```
 
 With:
 ```python
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.repositories.source_data_repo import SourceDataRepo
-from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
+from repositories.test_case_repo import TestCaseRepo
+from repositories.source_data_repo import SourceDataRepo
+from repositories.eval_task_repo import EvalTaskRepo
 ```
 
 - [ ] **Step 12: Update imports in scheduler/evaluator.py**
 
 Replace:
 ```python
-from scheduler_service.db.test_cases import TestCaseRepo
-from scheduler_service.db.source_data import SourceDataRepo
-from scheduler_service.db.eval_tasks import EvalTaskRepo
-from scheduler_service.db.eval_results import EvalResultRepo
+from db.test_cases import TestCaseRepo
+from db.source_data import SourceDataRepo
+from db.eval_tasks import EvalTaskRepo
+from db.eval_results import EvalResultRepo
 ```
 
 With:
 ```python
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.repositories.source_data_repo import SourceDataRepo
-from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
-from scheduler_service.repositories.eval_result_repo import EvalResultRepo
+from repositories.test_case_repo import TestCaseRepo
+from repositories.source_data_repo import SourceDataRepo
+from repositories.eval_task_repo import EvalTaskRepo
+from repositories.eval_result_repo import EvalResultRepo
 ```
 
 - [ ] **Step 13: Run tests**
@@ -784,19 +784,19 @@ cp db/connection.py database/connection.py
 
 Replace:
 ```python
-from scheduler_service.db.tables import Base
+from db.tables import Base
 ```
 
 With:
 ```python
-from scheduler_service.models.tables import Base
+from models.tables import Base
 ```
 
 - [ ] **Step 3: Update database/__init__.py**
 
 ```python
 # database/__init__.py
-from scheduler_service.database.connection import Database
+from database.connection import Database
 
 __all__ = ["Database"]
 ```
@@ -805,24 +805,24 @@ __all__ = ["Database"]
 
 Replace:
 ```python
-from scheduler_service.db.connection import Database
+from db.connection import Database
 ```
 
 With:
 ```python
-from scheduler_service.database.connection import Database
+from database.connection import Database
 ```
 
 - [ ] **Step 5: Update import in scheduler/cron.py**
 
 Replace:
 ```python
-from scheduler_service.db.connection import Database
+from db.connection import Database
 ```
 
 With:
 ```python
-from scheduler_service.database.connection import Database
+from database.connection import Database
 ```
 
 - [ ] **Step 6: Run tests**
@@ -866,7 +866,7 @@ cp -r http_client/* clients/
 
 ```python
 # clients/__init__.py
-from scheduler_service.clients.eval_client import EvalClient
+from clients.eval_client import EvalClient
 
 __all__ = ["EvalClient"]
 ```
@@ -875,12 +875,12 @@ __all__ = ["EvalClient"]
 
 Replace:
 ```python
-from scheduler_service.http_client.eval_client import EvalClient
+from http_client.eval_client import EvalClient
 ```
 
 With:
 ```python
-from scheduler_service.clients.eval_client import EvalClient
+from clients.eval_client import EvalClient
 ```
 
 - [ ] **Step 4: Run tests**
@@ -948,7 +948,7 @@ class TestCaseRepo:
 
 With:
 ```python
-from scheduler_service.repositories.base import BaseRepository
+from repositories.base import BaseRepository
 
 
 class TestCaseRepo(BaseRepository):
@@ -966,7 +966,7 @@ class SourceDataRepo:
 
 With:
 ```python
-from scheduler_service.repositories.base import BaseRepository
+from repositories.base import BaseRepository
 
 
 class SourceDataRepo(BaseRepository):
@@ -984,7 +984,7 @@ class EvalTaskRepo:
 
 With:
 ```python
-from scheduler_service.repositories.base import BaseRepository
+from repositories.base import BaseRepository
 
 
 class EvalTaskRepo(BaseRepository):
@@ -1002,7 +1002,7 @@ class EvalResultRepo:
 
 With:
 ```python
-from scheduler_service.repositories.base import BaseRepository
+from repositories.base import BaseRepository
 
 
 class EvalResultRepo(BaseRepository):
@@ -1040,9 +1040,9 @@ git commit -m "refactor: add base repository pattern"
 # core/test_case_service.py
 from sqlalchemy.orm import Session
 
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.schemas.test_case import TestCaseCreate, TestCaseUpdate
-from scheduler_service.models.tables import TestCase
+from repositories.test_case_repo import TestCaseRepo
+from schemas.test_case import TestCaseCreate, TestCaseUpdate
+from models.tables import TestCase
 
 
 class TestCaseService:
@@ -1097,7 +1097,7 @@ class TestCaseService:
 
 ```python
 # core/__init__.py
-from scheduler_service.core.test_case_service import TestCaseService
+from core.test_case_service import TestCaseService
 
 __all__ = ["TestCaseService"]
 ```
@@ -1107,8 +1107,8 @@ __all__ = ["TestCaseService"]
 ```python
 # tests/test_test_case_service.py
 import pytest
-from scheduler_service.core.test_case_service import TestCaseService
-from scheduler_service.schemas.test_case import TestCaseCreate, TestCaseUpdate
+from core.test_case_service import TestCaseService
+from schemas.test_case import TestCaseCreate, TestCaseUpdate
 
 
 def test_create_test_case(db_session):
@@ -1172,10 +1172,10 @@ git commit -m "feat: add test case service layer"
 # core/evaluation_service.py
 from sqlalchemy.orm import Session
 
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.repositories.source_data_repo import SourceDataRepo
-from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
-from scheduler_service.models.tables import TestCase, EvalTask
+from repositories.test_case_repo import TestCaseRepo
+from repositories.source_data_repo import SourceDataRepo
+from repositories.eval_task_repo import EvalTaskRepo
+from models.tables import TestCase, EvalTask
 
 
 class EvaluationService:
@@ -1226,8 +1226,8 @@ class EvaluationService:
 
 ```python
 # core/__init__.py
-from scheduler_service.core.test_case_service import TestCaseService
-from scheduler_service.core.evaluation_service import EvaluationService
+from core.test_case_service import TestCaseService
+from core.evaluation_service import EvaluationService
 
 __all__ = ["TestCaseService", "EvaluationService"]
 ```
@@ -1237,7 +1237,7 @@ __all__ = ["TestCaseService", "EvaluationService"]
 ```python
 # tests/test_evaluation_service.py
 import pytest
-from scheduler_service.core.evaluation_service import EvaluationService
+from core.evaluation_service import EvaluationService
 
 
 def test_trigger_evaluation(db_session, sample_test_case, sample_source_data):
@@ -1288,8 +1288,8 @@ git commit -m "feat: add evaluation service layer"
 from fastapi import Request
 from sqlalchemy.orm import Session
 
-from scheduler_service.core.test_case_service import TestCaseService
-from scheduler_service.core.evaluation_service import EvaluationService
+from core.test_case_service import TestCaseService
+from core.evaluation_service import EvaluationService
 
 
 def get_session(request: Request) -> Session:
@@ -1332,16 +1332,16 @@ import re
 
 from fastapi import APIRouter, HTTPException, Query, Depends
 
-from scheduler_service.core.test_case_service import TestCaseService
-from scheduler_service.api.dependencies import get_session, get_test_case_service
-from scheduler_service.schemas.test_case import (
+from core.test_case_service import TestCaseService
+from api.dependencies import get_session, get_test_case_service
+from schemas.test_case import (
     TestCaseCreate,
     TestCaseUpdate,
     TestCaseResponse,
     TestCaseCreatedResponse,
     DuplicateProjectError,
 )
-from scheduler_service.schemas.common import PaginatedResponse
+from schemas.common import PaginatedResponse
 
 router = APIRouter(prefix="/api/v1/test-cases", tags=["test-cases"])
 
@@ -1444,9 +1444,9 @@ git commit -m "refactor: update test_cases API to use service layer"
 # api/triggers.py
 from fastapi import APIRouter, HTTPException, Depends
 
-from scheduler_service.core.evaluation_service import EvaluationService
-from scheduler_service.api.dependencies import get_evaluation_service
-from scheduler_service.schemas.evaluation import (
+from core.evaluation_service import EvaluationService
+from api.dependencies import get_evaluation_service
+from schemas.evaluation import (
     TriggerEvaluationRequest,
     TriggerEvaluationResponse,
 )
@@ -1477,9 +1477,9 @@ def trigger_evaluation(
 # api/tasks.py
 from fastapi import APIRouter, HTTPException, Depends
 
-from scheduler_service.core.evaluation_service import EvaluationService
-from scheduler_service.api.dependencies import get_evaluation_service
-from scheduler_service.schemas.evaluation import TaskStatusResponse
+from core.evaluation_service import EvaluationService
+from api.dependencies import get_evaluation_service
+from schemas.evaluation import TaskStatusResponse
 
 router = APIRouter(prefix="/api/v1/tasks", tags=["tasks"])
 
@@ -1500,14 +1500,14 @@ def get_task_status(
 
 Replace:
 ```python
-from scheduler_service.api.evaluation import router as evaluation_router
+from api.evaluation import router as evaluation_router
 app.include_router(evaluation_router)
 ```
 
 With:
 ```python
-from scheduler_service.api.triggers import router as triggers_router
-from scheduler_service.api.tasks import router as tasks_router
+from api.triggers import router as triggers_router
+from api.tasks import router as tasks_router
 app.include_router(triggers_router)
 app.include_router(tasks_router)
 ```
@@ -1544,17 +1544,17 @@ git commit -m "refactor: split evaluation API into triggers and tasks endpoints"
 
 Replace:
 ```python
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.repositories.source_data_repo import SourceDataRepo
-from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
-from scheduler_service.repositories.eval_result_repo import EvalResultRepo
+from repositories.test_case_repo import TestCaseRepo
+from repositories.source_data_repo import SourceDataRepo
+from repositories.eval_task_repo import EvalTaskRepo
+from repositories.eval_result_repo import EvalResultRepo
 ```
 
 With:
 ```python
-from scheduler_service.core.evaluation_service import EvaluationService
-from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
-from scheduler_service.repositories.eval_result_repo import EvalResultRepo
+from core.evaluation_service import EvaluationService
+from repositories.eval_task_repo import EvalTaskRepo
+from repositories.eval_result_repo import EvalResultRepo
 ```
 
 - [ ] **Step 2: Update evaluator to use service**
@@ -1620,7 +1620,7 @@ def log_info(logger: logging.Logger, message: str, **context: Any):
 
 ```python
 # utils/__init__.py
-from scheduler_service.utils.logging import get_logger, log_error, log_info
+from utils.logging import get_logger, log_error, log_info
 
 __all__ = ["get_logger", "log_error", "log_info"]
 ```
@@ -1629,7 +1629,7 @@ __all__ = ["get_logger", "log_error", "log_info"]
 
 Add at top:
 ```python
-from scheduler_service.utils.logging import get_logger, log_error, log_info
+from utils.logging import get_logger, log_error, log_info
 
 logger = get_logger(__name__)
 ```
@@ -1653,12 +1653,12 @@ git commit -m "feat: add logging utilities"
 - [ ] **Step 1: Update test imports**
 
 Find and replace old imports with new ones across all test files:
-- `scheduler_service.db.test_cases` → `scheduler_service.repositories.test_case_repo`
-- `scheduler_service.db.tables` → `scheduler_service.models.tables`
-- `scheduler_service.models` → `scheduler_service.schemas.*`
+- `db.test_cases` → `repositories.test_case_repo`
+- `db.tables` → `models.tables`
+- `models` → `schemas.*`
 
 ```bash
-cd tests && grep -r "from scheduler_service.db" --include="*.py" | cut -d: -f1 | sort -u
+cd tests && grep -r "from db" --include="*.py" | cut -d: -f1 | sort -u
 ```
 
 - [ ] **Step 2: Update each test file individually**

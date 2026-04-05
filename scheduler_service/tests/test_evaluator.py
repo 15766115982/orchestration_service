@@ -3,10 +3,10 @@ import httpx
 import asyncio
 import json
 
-from scheduler_service.models.tables import TestCase, SourceData
-from scheduler_service.repositories.source_data_repo import SourceDataRepo
-from scheduler_service.clients.eval_client import EvalClient
-from scheduler_service.scheduler.evaluator import Evaluator
+from models.tables import TestCase, SourceData
+from repositories.source_data_repo import SourceDataRepo
+from clients.eval_client import EvalClient
+from scheduler.evaluator import Evaluator
 
 
 def _make_mock_client():

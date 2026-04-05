@@ -1,9 +1,9 @@
 import pytest
 
-from scheduler_service.core.evaluation_service import EvaluationService
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.repositories.source_data_repo import SourceDataRepo
-from scheduler_service.repositories.eval_task_repo import EvalTaskRepo
+from core.evaluation_service import EvaluationService
+from repositories.test_case_repo import TestCaseRepo
+from repositories.source_data_repo import SourceDataRepo
+from repositories.eval_task_repo import EvalTaskRepo
 
 
 def test_trigger_evaluation(db_session):

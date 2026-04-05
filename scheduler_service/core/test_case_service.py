@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 
-from scheduler_service.models.tables import TestCase
-from scheduler_service.repositories.test_case_repo import TestCaseRepo
-from scheduler_service.schemas.test_case import TestCaseCreate, TestCaseUpdate
+from models.tables import TestCase
+from repositories.test_case_repo import TestCaseRepo
+from schemas.test_case import TestCaseCreate, TestCaseUpdate
 
 
 class TestCaseService:

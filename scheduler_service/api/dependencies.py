@@ -1,8 +1,8 @@
 from fastapi import Request
 from sqlalchemy.orm import Session
 
-from scheduler_service.core.test_case_service import TestCaseService
-from scheduler_service.core.evaluation_service import EvaluationService
+from core.test_case_service import TestCaseService
+from core.evaluation_service import EvaluationService
 
 
 def get_session(request: Request) -> Session:

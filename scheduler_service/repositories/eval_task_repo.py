@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from scheduler_service.models.tables import EvalTask
+from models.tables import EvalTask
 from .base import BaseRepository
 
 

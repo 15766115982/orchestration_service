@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy import select
 
-from scheduler_service.models.tables import TestCase, SourceData, EvalTask, EvalResult
+from models.tables import TestCase, SourceData, EvalTask, EvalResult
 
 
 def test_create_test_case(db_session):

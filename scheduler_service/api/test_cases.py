@@ -2,16 +2,16 @@ import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from scheduler_service.api.dependencies import get_test_case_service
-from scheduler_service.core.test_case_service import TestCaseService
-from scheduler_service.schemas.test_case import (
+from api.dependencies import get_test_case_service
+from core.test_case_service import TestCaseService
+from schemas.test_case import (
     TestCaseCreate,
     TestCaseUpdate,
     TestCaseResponse,
     TestCaseCreatedResponse,
     DuplicateProjectError,
 )
-from scheduler_service.schemas.common import PaginatedResponse
+from schemas.common import PaginatedResponse
 
 router = APIRouter(prefix="/api/v1/test-cases", tags=["test-cases"])
 

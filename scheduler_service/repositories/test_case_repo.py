@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select, and_
 from sqlalchemy.orm import Session
 
-from scheduler_service.models.tables import TestCase
+from models.tables import TestCase
 from .base import BaseRepository
 
 
