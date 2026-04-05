@@ -4,18 +4,44 @@ LLM 评估系统的调度层服务，负责管理评估用例、定时扫描待�
 
 ## 快速开始
 
+### 方式一：使用 SQLite（推荐用于本地开发和测试）
+
 ```bash
-# 安装依赖
+# 激活虚拟环境
+source .venv/Scripts/activate  # Windows
+# source .venv/bin/activate    # Linux/Mac
+
+# 安装依赖（Windows 环境无需 C++ 编译工具）
+pip install fastapi uvicorn "sqlalchemy<2.1" pydantic pydantic-settings httpx apscheduler pyyaml pytest --no-deps
+pip install starlette typing-extensions annotated-types pydantic-core click h11 anyio certifi httpcore idna python-dotenv tzlocal colorama iniconfig pluggy pygments tzdata annotated-doc typing-inspection
+pip install pydantic-core==2.41.5
+
+# 修改 config.yaml 使用 SQLite
+# database:
+#   url: "sqlite:///./eval_system.db"
+
+# 从父目录启动服务（默认端口 8002）
+cd ..
+python -m scheduler_service.main
+```
+
+### 方式二：使用 MySQL（生产环境）
+
+```bash
+# 安装依赖（需要 C++ 编译工具）
 pip install -r requirements.txt
 
 # 配置数据库（修改 config.yaml 或设置环境变量）
 export DATABASE_URL="mysql+pymysql://user:pass@localhost:3306/eval_system"
 
 # 启动服务（默认端口 8002）
+cd ..
 python -m scheduler_service.main
 ```
 
 服务启动后访问 http://localhost:8002/docs 查看 Swagger API 文档。
+
+**注意：** Windows 环境使用 MySQL 需要安装 [Microsoft Visual C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)。
 
 ## 架构概览
 
