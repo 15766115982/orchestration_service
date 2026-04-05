@@ -4,11 +4,10 @@ from sqlalchemy import select, and_
 from sqlalchemy.orm import Session
 
 from scheduler_service.models.tables import TestCase
+from .base import BaseRepository
 
 
-class TestCaseRepo:
-    def __init__(self, session: Session):
-        self.session = session
+class TestCaseRepo(BaseRepository):
 
     def create(
         self,

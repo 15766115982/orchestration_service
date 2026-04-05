@@ -1,11 +1,10 @@
 from sqlalchemy.orm import Session
 
 from scheduler_service.models.tables import EvalResult
+from .base import BaseRepository
 
 
-class EvalResultRepo:
-    def __init__(self, session: Session):
-        self.session = session
+class EvalResultRepo(BaseRepository):
 
     def create(
         self,

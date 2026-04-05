@@ -4,11 +4,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from scheduler_service.models.tables import EvalTask
+from .base import BaseRepository
 
 
-class EvalTaskRepo:
-    def __init__(self, session: Session):
-        self.session = session
+class EvalTaskRepo(BaseRepository):
 
     def create(self, source_guid: str, test_case_id: str, metric: str) -> EvalTask:
         task = EvalTask(

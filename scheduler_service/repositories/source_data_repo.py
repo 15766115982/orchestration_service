@@ -2,11 +2,10 @@ from sqlalchemy import select, and_
 from sqlalchemy.orm import Session
 
 from scheduler_service.models.tables import SourceData
+from .base import BaseRepository
 
 
-class SourceDataRepo:
-    def __init__(self, session: Session):
-        self.session = session
+class SourceDataRepo(BaseRepository):
 
     def create(
         self,
