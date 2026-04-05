@@ -9,7 +9,7 @@ from sqlalchemy.pool import StaticPool
 from scheduler_service.main import create_app
 from scheduler_service.config import AppConfig, DatabaseConfig, MockEvalConfig, SchedulerConfig
 from scheduler_service.models.tables import Base
-from scheduler_service.db.connection import Database
+from scheduler_service.database import Database
 
 
 @pytest.fixture

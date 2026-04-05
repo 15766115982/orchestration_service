@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from scheduler_service.config import AppConfig, load_config
-from scheduler_service.db.connection import Database
+from scheduler_service.database import Database
 
 
 def setup_logging():
