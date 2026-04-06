@@ -1,10 +1,10 @@
-# Scheduler Service 安装指南
+# Scheduler Service Installation Guide
 
-本文档提供详细的依赖安装方法，包括标准安装和备用方案。
+This document provides detailed dependency installation methods, including standard installation and alternative options.
 
-## 依赖版本
+## Dependency Versions
 
-当前项目使用的依赖版本（已更新至最新稳定版本）：
+Current dependency versions used in the project (updated to latest stable versions):
 
 ```
 fastapi==0.135.3
@@ -19,19 +19,19 @@ pyyaml==6.0.3
 pytest==9.0.2
 ```
 
-## 安装方法
+## Installation Methods
 
-### 方法一：标准安装（推荐用于 Linux/Mac 或已安装 C++ 编译工具的 Windows）
+### Method 1: Standard Installation (Recommended for Linux/Mac or Windows with C++ Build Tools)
 
-此方法适用于生产环境，使用 MySQL 数据库。
+This method is suitable for production environments using MySQL database.
 
-#### 前置要求
+#### Prerequisites
 
-**Windows 用户需要：**
-- [Microsoft Visual C++ 14.0 或更高版本](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
-- 安装时选择 "Desktop development with C++" 工作负载
+**Windows users need:**
+- [Microsoft Visual C++ 14.0 or higher](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+- Select "Desktop development with C++" workload during installation
 
-**Linux 用户需要：**
+**Linux users need:**
 ```bash
 # Ubuntu/Debian
 sudo apt-get install python3-dev build-essential
@@ -40,10 +40,10 @@ sudo apt-get install python3-dev build-essential
 sudo yum install python3-devel gcc
 ```
 
-#### 安装步骤
+#### Installation Steps
 
 ```bash
-# 1. 创建并激活虚拟环境
+# 1. Create and activate virtual environment
 python -m venv .venv
 
 # Windows
@@ -51,26 +51,25 @@ python -m venv .venv
 # Linux/Mac
 source .venv/bin/activate
 
-# 2. 安装所有依赖
+# 2. Install all dependencies
 pip install -r requirements.txt
 
-# 3. 配置数据库（使用 MySQL）
-# 编辑 config.yaml 或设置环境变量
+# 3. Configure database (using MySQL)
+# Edit config.yaml or set environment variables
 export DATABASE_URL="mysql+pymysql://user:pass@localhost:3306/eval_system"
 
-# 4. 启动服务
-cd ..
+# 4. Start the service
 python -m main
 ```
 
-### 方法二：SQLite 安装（推荐用于本地开发和 Windows 环境）
+### Method 2: SQLite Installation (Recommended for Local Development and Windows)
 
-此方法无需 C++ 编译工具，使用 SQLite 数据库，适合快速开发和测试。
+This method requires no C++ compiler tools and uses SQLite database, suitable for rapid development and testing.
 
-#### 安装步骤
+#### Installation Steps
 
 ```bash
-# 1. 创建并激活虚拟环境
+# 1. Create and activate virtual environment
 python -m venv .venv
 
 # Windows
@@ -78,37 +77,36 @@ python -m venv .venv
 # Linux/Mac
 source .venv/bin/activate
 
-# 2. 安装核心依赖（跳过 greenlet 依赖）
+# 2. Install core dependencies (skip greenlet dependency)
 pip install fastapi uvicorn "sqlalchemy<2.1" pydantic pydantic-settings httpx apscheduler pyyaml pytest --no-deps
 
-# 3. 安装子依赖
+# 3. Install sub-dependencies
 pip install starlette typing-extensions annotated-types pydantic-core click h11 anyio certifi httpcore idna python-dotenv tzlocal colorama iniconfig pluggy pygments tzdata annotated-doc typing-inspection
 
-# 4. 修复 pydantic-core 版本
+# 4. Fix pydantic-core version
 pip install pydantic-core==2.41.5
 
-# 5. 修改配置使用 SQLite
-# 编辑 config.yaml，将 database.url 改为：
-# database:
-#   url: "sqlite:///./eval_system.db"
+# 5. Modify configuration to use SQLite
+# Edit config.yaml, change database.url to:
+database:
+  url: "sqlite:///./eval_system.db"
 
-# 6. 启动服务
-cd ..
+# 6. Start the service
 python -m main
 ```
 
-#### 自动化脚本（Windows）
+#### Automated Script (Windows)
 
-创建 `install_sqlite.bat` 文件：
+Create `install_sqlite.bat` file:
 
 ```batch
 @echo off
 echo Installing Scheduler Service with SQLite...
 
-REM 激活虚拟环境
+REM Activate virtual environment
 call .venv\Scripts\activate.bat
 
-REM 安装依赖
+REM Install dependencies
 pip install fastapi uvicorn "sqlalchemy<2.1" pydantic pydantic-settings httpx apscheduler pyyaml pytest --no-deps
 pip install starlette typing-extensions annotated-types pydantic-core click h11 anyio certifi httpcore idna python-dotenv tzlocal colorama iniconfig pluggy pygments tzdata annotated-doc typing-inspection
 pip install pydantic-core==2.41.5
@@ -117,18 +115,18 @@ echo Installation complete!
 pause
 ```
 
-#### 自动化脚本（Linux/Mac）
+#### Automated Script (Linux/Mac)
 
-创建 `install_sqlite.sh` 文件：
+Create `install_sqlite.sh` file:
 
 ```bash
 #!/bin/bash
 echo "Installing Scheduler Service with SQLite..."
 
-# 激活虚拟环境
+# Activate virtual environment
 source .venv/bin/activate
 
-# 安装依赖
+# Install dependencies
 pip install fastapi uvicorn "sqlalchemy<2.1" pydantic pydantic-settings httpx apscheduler pyyaml pytest --no-deps
 pip install starlette typing-extensions annotated-types pydantic-core click h11 anyio certifi httpcore idna python-dotenv tzlocal colorama iniconfig pluggy pygments tzdata annotated-doc typing-inspection
 pip install pydantic-core==2.41.5
@@ -136,9 +134,9 @@ pip install pydantic-core==2.41.5
 echo "Installation complete!"
 ```
 
-### 方法三：Docker 安装（推荐用于生产部署）
+### Method 3: Docker Installation (Recommended for Production Deployment)
 
-使用 Docker 可以避免所有依赖问题。
+Using Docker avoids all dependency issues.
 
 #### Dockerfile
 
@@ -147,25 +145,27 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# 安装系统依赖
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     gcc \
     python3-dev \
+    default-libmysqlclient-dev \
+    pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-# 复制依赖文件
+# Copy dependency files
 COPY requirements.txt .
 
-# 安装 Python 依赖
+# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 复制项目文件
+# Copy project files
 COPY . .
 
-# 暴露端口
+# Expose port
 EXPOSE 8002
 
-# 启动服务
+# Start service
 CMD ["python", "-m", "main"]
 ```
 
@@ -181,6 +181,8 @@ services:
       - "8002:8002"
     environment:
       - DATABASE_URL=mysql+pymysql://root:password@mysql:3306/eval_system
+      - SCHEDULER_HOST=0.0.0.0
+      - SCHEDULER_PORT=8002
     depends_on:
       - mysql
     volumes:
@@ -195,118 +197,186 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./create_tables.sql:/docker-entrypoint-initdb.d/init.sql
 
 volumes:
   mysql_data:
 ```
 
-启动命令：
+Start command:
 ```bash
 docker-compose up -d
 ```
 
-## 常见问题
+## Database Initialization
 
-### 问题 1: greenlet 编译失败
+### MySQL Database
 
-**错误信息：**
+1. Create database:
+```sql
+CREATE DATABASE eval_system CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+2. Execute DDL (automatic or manual):
+   - Tables are created automatically on service startup (if configured)
+   - Or manually execute the `create_tables.sql` file
+
+### SQLite Database
+
+SQLite database is created automatically on first startup, no manual initialization required.
+
+## Configuration
+
+### Configuration File (config.yaml)
+
+```yaml
+service:
+  port: 8002
+  host: "0.0.0.0"
+
+database:
+  url: "mysql+pymysql://root:root@localhost:3306/eval_system"
+
+scheduler:
+  scan_interval_seconds: 1800   # 30 minutes
+  batch_size: 100
+  max_concurrent_requests: 10
+  request_timeout: 120
+
+evaluation_service:
+  base_url: "http://localhost:8001"
+  retry_attempts: 3
+  retry_delay_seconds: 5
+
+mock_eval:
+  enabled: true
+```
+
+### Environment Variables
+
+All configuration items support environment variable settings:
+
+| Variable | Description | Default Value |
+|----------|-------------|---------------|
+| `DATABASE_URL` | Database connection URL | `mysql+pymysql://root:root@localhost:3306/eval_system` |
+| `SCHEDULER_HOST` | Service listening address | `0.0.0.0` |
+| `SCHEDULER_PORT` | Service listening port | `8002` |
+| `EVAL_SERVICE_URL` | Evaluation service address | `http://localhost:8001` |
+| `MOCK_EVAL_ENABLED` | Enable mock evaluation | `true` |
+| `SCHEDULER_SCAN_INTERVAL_SECONDS` | Scan interval (seconds) | `1800` |
+| `SCHEDULER_BATCH_SIZE` | Batch processing size | `100` |
+| `SCHEDULER_MAX_CONCURRENT_REQUESTS` | Max concurrent requests | `10` |
+| `SCHEDULER_REQUEST_TIMEOUT` | Request timeout (seconds) | `120` |
+| `EVAL_SERVICE_RETRY_ATTEMPTS` | Retry attempts | `3` |
+| `EVAL_SERVICE_RETRY_DELAY_SECONDS` | Retry delay (seconds) | `5` |
+
+## Common Issues
+
+### Issue 1: greenlet Compilation Failed
+
+**Error Message:**
 ```
 error: Microsoft Visual C++ 14.0 or greater is required.
 ```
 
-**解决方案：**
-1. 安装 [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
-2. 或使用方法二（SQLite 安装）避免此问题
+**Solution:**
+1. Install [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+2. Or use Method 2 (SQLite installation) to avoid this issue
 
-### 问题 2: ModuleNotFoundError
+### Issue 2: ModuleNotFoundError
 
-**错误信息：**
+**Error Message:**
 ```
-ModuleNotFoundError: No module named 'scheduler_service'
+ModuleNotFoundError: No module named 'app'
 ```
 
-**原因：** 在项目目录内运行导致 Python 无法识别包结构
+**Reason:** Python path configuration issue
 
-**解决方案：** 从项目父目录运行
+**Solution:** Ensure running from project root directory
 ```bash
-cd ..
 python -m main
 ```
 
-### 问题 3: pydantic 版本冲突
+### Issue 3: Database Connection Failed
 
-**错误信息：**
+**Error Message:**
 ```
-pydantic 2.12.5 requires pydantic-core==2.41.5, but you have pydantic-core 2.45.0
+sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, ...)
 ```
 
-**解决方案：**
+**Solution:**
+1. Check if MySQL service is running
+2. Check database connection string
+3. Use SQLite for local development
+
+### Issue 4: pydantic Version Conflict
+
+**Error Message:**
+```
+pydantic 2.12.5 requires pydantic-core==2.41.5
+```
+
+**Solution:**
 ```bash
 pip install pydantic-core==2.41.5
 ```
 
-### 问题 4: 端口被占用
+### Issue 5: Port Already in Use
 
-**错误信息：**
+**Error Message:**
 ```
 OSError: [Errno 98] Address already in use
 ```
 
-**解决方案：**
+**Solution:**
 ```bash
-# 查找占用端口的进程
-# Windows
+# Find and terminate process (Windows)
 netstat -ano | findstr :8002
 taskkill /PID <PID> /F
 
-# Linux/Mac
-lsof -i :8002
-kill -9 <PID>
-
-# 或修改 config.yaml 中的端口
+# Or modify port in config.yaml
 service:
   port: 8003
 ```
 
-## 验证安装
+## Verify Installation
 
-安装完成后，运行以下命令验证：
+After installation, run the following commands to verify:
 
 ```bash
-# 1. 检查依赖版本
+# 1. Check dependency versions
 pip list | grep -E "(fastapi|uvicorn|sqlalchemy|pydantic)"
 
-# 2. 启动服务
-cd ..
+# 2. Start the service
 python -m main
 
-# 3. 测试 API（新开终端）
+# 3. Test API (new terminal)
 curl http://localhost:8002/api/v1/metrics
 
-# 4. 访问 Swagger 文档
-# 浏览器打开: http://localhost:8002/docs
+# 4. Visit Swagger documentation
+# Open in browser: http://localhost:8002/docs
 ```
 
-预期输出：
-- 服务启动日志显示 "Uvicorn running on http://0.0.0.0:8002"
-- API 返回 JSON 格式的指标列表
-- Swagger 文档页面正常显示
+Expected output:
+- Service startup log shows "Uvicorn running on http://0.0.0.0:8002"
+- API returns JSON formatted metrics list
+- Swagger documentation page displays normally
 
-## 运行测试
+## Running Tests
 
 ```bash
-# 运行全部测试
-pytest scheduler_service/tests/ -v
+# Run all tests
+pytest tests/ -v
 
-# 运行特定测试
-pytest scheduler_service/tests/test_db_*.py -v
-pytest scheduler_service/tests/test_api_*.py -v
+# Run specific tests
+pytest tests/test_db_*.py -v
+pytest tests/test_api_*.py -v
 
-# 查看测试覆盖率
-pytest scheduler_service/tests/ --cov=scheduler_service --cov-report=html
+# View test coverage
+pytest tests/ --cov=app --cov-report=html
 ```
 
-## 依赖更新记录
+## Dependency Update Log
 
 ### 2026-04-05
 - fastapi: 0.115.6 → 0.135.3
@@ -318,23 +388,28 @@ pytest scheduler_service/tests/ --cov=scheduler_service --cov-report=html
 - pyyaml: 6.0.2 → 6.0.3
 - pytest: 8.3.4 → 9.0.2
 
-### 更新原因
-- 修复安全漏洞
-- 提升性能和稳定性
-- 兼容最新 Python 3.11 特性
+### Update Reasons
+- Fix security vulnerabilities
+- Improve performance and stability
+- Compatibility with latest Python 3.11 features
 
-## 生产环境建议
+## Production Environment Recommendations
 
-1. **使用 MySQL/PostgreSQL**：SQLite 仅适合开发测试
-2. **配置连接池**：调整 `pool_size` 和 `max_overflow` 参数
-3. **启用日志**：配置日志级别和输出路径
-4. **使用进程管理器**：如 systemd、supervisor 或 PM2
-5. **配置反向代理**：使用 Nginx 或 Caddy
-6. **监控和告警**：集成 Prometheus + Grafana
+1. **Use MySQL/PostgreSQL**: SQLite is only suitable for development/testing
+2. **Configure connection pool**: Adjust `pool_size` and `max_overflow` parameters
+3. **Enable logging**: Configure log level and output path
+4. **Use process manager**: Such as systemd, supervisor, or PM2
+5. **Configure reverse proxy**: Use Nginx or Caddy
+6. **Monitoring and alerting**: Integrate Prometheus + Grafana
+7. **Security hardening**:
+   - Disable mock_eval (`enabled: false`) in production
+   - Configure strong passwords
+   - Enable HTTPS
+   - Limit CORS
 
-## 技术支持
+## Technical Support
 
-如遇到其他问题，请查看：
-- [执行记录](./execution.md) - 详细的执行步骤和问题排查
-- [README.md](../README.md) - 项目概览和 API 文档
-- GitHub Issues - 提交问题和建议
+For other issues, please refer to:
+- [Execution Records](./execution.md) - Detailed execution steps and troubleshooting
+- [Architecture Document](./architecture.md) - Project architecture explanation
+- [README.md](../README.md) - Project overview and API documentation

@@ -1,96 +1,101 @@
-# Scheduler Service (调度层服务)
+# Scheduler Service
 
-LLM 评估系统的调度层服务，负责管理评估用例、定时扫描待评估数据、批量调用评估服务并写回结果。
+A scheduling service for the LLM evaluation system, responsible for managing evaluation test cases, periodically scanning data pending evaluation, batch-calling the evaluation service, and writing back results.
 
-## 快速开始
+## Quick Start
 
-### 方式一：使用 SQLite（推荐用于本地开发和测试）
+### Option 1: Using SQLite (Recommended for Local Development and Testing)
 
 ```bash
-# 激活虚拟环境
+# Activate virtual environment
 source .venv/Scripts/activate  # Windows
 # source .venv/bin/activate    # Linux/Mac
 
-# 安装依赖（Windows 环境无需 C++ 编译工具）
+# Install dependencies (No C++ compiler tools required on Windows)
 pip install fastapi uvicorn "sqlalchemy<2.1" pydantic pydantic-settings httpx apscheduler pyyaml pytest --no-deps
 pip install starlette typing-extensions annotated-types pydantic-core click h11 anyio certifi httpcore idna python-dotenv tzlocal colorama iniconfig pluggy pygments tzdata annotated-doc typing-inspection
 pip install pydantic-core==2.41.5
 
-# 修改 config.yaml 使用 SQLite
-# database:
-#   url: "sqlite:///./eval_system.db"
+# Modify config.yaml to use SQLite
+database:
+  url: "sqlite:///./eval_system.db"
 
-# 从父目录启动服务（默认端口 8002）
-cd ..
+# Start the service (Default port 8002)
 python -m main
 ```
 
-### 方式二：使用 MySQL（生产环境）
+### Option 2: Using MySQL (Production Environment)
 
 ```bash
-# 安装依赖（需要 C++ 编译工具）
+# Install dependencies (C++ compiler tools required)
 pip install -r requirements.txt
 
-# 配置数据库（修改 config.yaml 或设置环境变量）
+# Configure database (Modify config.yaml or set environment variables)
 export DATABASE_URL="mysql+pymysql://user:pass@localhost:3306/eval_system"
 
-# 启动服务（默认端口 8002）
-cd ..
+# Start the service (Default port 8002)
 python -m main
 ```
 
-服务启动后访问 http://localhost:8002/docs 查看 Swagger API 文档。
+Visit http://localhost:8002/docs to view the Swagger API documentation after the service starts.
 
-**注意：** Windows 环境使用 MySQL 需要安装 [Microsoft Visual C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)。
+**Note:** Using MySQL on Windows requires installing [Microsoft Visual C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/).
 
-## 架构概览
+## Architecture Overview
 
 ```
-中间表 (MySQL)
-    ↑↓ (读取用例和源数据 / 写入任务和结果)
-调度层服务 (本服务)
-    ↓ (HTTP 批量调用)
-评估服务 (端口 8001)
+Intermediate Table (MySQL/SQLite)
+    ↑↓ (Read cases and source data / Write tasks and results)
+Scheduler Service (This Service)
+    ↓ (HTTP batch calls)
+Evaluation Service (Port 8001)
     ↓
-LLM 提供商 (OpenAI / Anthropic / 本地模型)
+LLM Provider (OpenAI / Anthropic / Local Model)
 ```
 
-### 核心流程
+### Core Workflow
 
-1. **定时扫描** — 每 30 分钟检查用例表，找出需要评估的用例
-2. **获取数据** — 从源数据表拉取未评估的数据（`is_evaluated=false`）
-3. **创建任务** — 为每条数据的每个指标创建评估任务
-4. **并发调用** — 使用 httpx 异步并发调用评估服务（可配置并发数）
-5. **写回结果** — 将评估结果写入结果表，更新任务和数据状态
+1. **Periodic Scanning** — Checks the case table every 30 minutes to find cases needing evaluation
+2. **Data Retrieval** — Pulls unevaluated data from the source data table (`is_evaluated=false`)
+3. **Task Creation** — Creates evaluation tasks for each metric of each data item
+4. **Concurrent Calls** — Uses httpx for async concurrent calls to the evaluation service (concurrency configurable)
+5. **Result Writing** — Writes evaluation results to the result table, updates task and data status
 
-## API 接口
+## API Endpoints
 
-### 用例管理
+### Test Case Management
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | `/api/v1/test-cases` | 创建评估用例（project_name 去重） |
-| GET | `/api/v1/test-cases` | 查询用例列表（支持分页和 is_active 过滤） |
-| GET | `/api/v1/test-cases/{id}` | 查询单个用例详情 |
-| PUT | `/api/v1/test-cases/{id}` | 更新用例配置 |
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/test-cases` | Create evaluation case (project_name deduplication) |
+| GET | `/api/v1/test-cases` | Query case list (supports pagination and is_active filter) |
+| GET | `/api/v1/test-cases/{id}` | Query single case details |
+| PUT | `/api/v1/test-cases/{id}` | Update case configuration |
 
-### 评估操作
+### Evaluation Operations
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | `/api/v1/trigger-evaluation` | 手动触发评估（不等待定时任务） |
-| GET | `/api/v1/tasks/{task_id}/status` | 查询评估任务状态 |
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/trigger-evaluation` | Manually trigger evaluation (bypasses scheduled task) |
+| GET | `/api/v1/tasks/{task_id}/status` | Query evaluation task status |
 
-### Mock 评估端点（开发用）
+### Mock Evaluation Endpoints (For Development)
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | `/api/v1/evaluate` | Mock 评估接口，返回随机分数 |
-| GET | `/api/v1/metrics` | 返回支持的评估指标列表 |
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/evaluate` | Mock evaluation interface, returns random score |
+| GET | `/api/v1/metrics` | Returns list of supported evaluation metrics |
+| POST | `/api/v1/mock/trigger-test` | Mock trigger test, creates complete test data and executes evaluation |
 
-Mock 端点通过 `mock_eval.enabled: true` 开启，生产环境应关闭。
+Mock endpoints are enabled via `mock_eval.enabled: true` and should be disabled in production.
 
-## 配置
+### Health Check
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/health` | Service health check endpoint |
+
+## Configuration
 
 ### config.yaml
 
@@ -101,12 +106,13 @@ service:
 
 database:
   url: "mysql+pymysql://root:root@localhost:3306/eval_system"
+  # SQLite alternative: "sqlite:///./eval_system.db"
 
 scheduler:
-  scan_interval_seconds: 1800   # 扫描间隔（秒）
-  batch_size: 100               # 每批处理数据量
-  max_concurrent_requests: 10   # 最大并发 HTTP 请求数
-  request_timeout: 120          # HTTP 请求超时（秒）
+  scan_interval_seconds: 1800   # Scan interval (seconds)
+  batch_size: 100               # Batch processing size
+  max_concurrent_requests: 10   # Maximum concurrent HTTP requests
+  request_timeout: 120          # HTTP request timeout (seconds)
 
 evaluation_service:
   base_url: "http://localhost:8001"
@@ -114,69 +120,119 @@ evaluation_service:
   retry_delay_seconds: 5
 
 mock_eval:
-  enabled: true                 # 开发模式开启 mock 评估端点
+  enabled: true                 # Enable mock evaluation endpoints in dev mode
 ```
 
-### 环境变量覆盖
+### Environment Variables
 
-| 变量 | 说明 |
-|------|------|
-| `DATABASE_URL` | 数据库连接 URL |
-| `EVAL_SERVICE_URL` | 评估服务地址 |
-| `SCHEDULER_CONFIG_PATH` | 配置文件路径 |
+| Variable | Description | Default Value |
+|----------|-------------|---------------|
+| `DATABASE_URL` | Database connection URL | `mysql+pymysql://root:root@localhost:3306/eval_system` |
+| `SCHEDULER_HOST` | Service listening address | `0.0.0.0` |
+| `SCHEDULER_PORT` | Service listening port | `8002` |
+| `EVAL_SERVICE_URL` | Evaluation service address | `http://localhost:8001` |
+| `MOCK_EVAL_ENABLED` | Enable mock evaluation | `true` |
+| `SCHEDULER_SCAN_INTERVAL_SECONDS` | Scan interval (seconds) | `1800` |
+| `SCHEDULER_BATCH_SIZE` | Batch processing size | `100` |
+| `SCHEDULER_MAX_CONCURRENT_REQUESTS` | Maximum concurrent requests | `10` |
+| `SCHEDULER_REQUEST_TIMEOUT` | Request timeout (seconds) | `120` |
 
-## 数据库表
+## Database Tables
 
-服务管理 4 张表，启动时自动创建：
+The service manages 4 tables, created automatically on startup:
 
-- **test_cases** — 评估用例（项目名、指标、评估周期）
-- **source_data** — 待评估的源数据（用户输入、模型输出、上下文等）
-- **eval_tasks** — 评估任务状态跟踪（pending → processing → completed/failed）
-- **eval_results** — 评估结果（分数、理由、详情、模型、耗时）
+- **test_cases** — Evaluation cases (project name, metrics, evaluation cycle)
+- **source_data** — Source data pending evaluation (user input, model output, context, etc.)
+- **eval_tasks** — Evaluation task status tracking (pending → processing → completed/failed)
+- **eval_results** — Evaluation results (score, reason, details, model, duration)
 
-## 项目结构
+See `create_tables.sql` for complete DDL.
+
+## Project Structure
 
 ```
-scheduler_service/
-├── main.py              # FastAPI 应用入口、生命周期管理
-├── config.py            # 配置加载（YAML + 环境变量）
-├── models.py            # Pydantic 请求/响应模型
-├── db/
-│   ├── connection.py    # SQLAlchemy 引擎和会话工厂
-│   ├── tables.py        # ORM 表模型
-│   ├── test_cases.py    # 用例表 CRUD
-│   ├── source_data.py   # 源数据表操作
-│   ├── eval_tasks.py    # 任务表操作
-│   └── eval_results.py  # 结果表操作
-├── api/
-│   ├── test_cases.py    # 用例管理路由
-│   ├── evaluation.py    # 评估触发和任务状态路由
-│   └── mock_eval.py     # Mock 评估端点
-├── scheduler/
-│   ├── cron.py          # APScheduler 定时任务
-│   └── evaluator.py     # 批量评估编排逻辑
-└── http_client/
-    └── eval_client.py   # 评估服务 HTTP 客户端（含重试）
+.
+├── app/                          # Main application directory
+│   ├── api/                      # API Layer (FastAPI routers)
+│   │   ├── test_cases.py         # Case management endpoints
+│   │   ├── triggers.py           # Evaluation trigger endpoints
+│   │   ├── tasks.py              # Task status endpoints
+│   │   ├── mock_eval.py          # Mock evaluation endpoints
+│   │   ├── health.py             # Health check endpoint
+│   │   └── dependencies.py       # Dependency injection
+│   ├── core/                     # Core Service Layer (Business Logic)
+│   │   ├── test_case_service.py  # Case business logic
+│   │   └── evaluation_service.py # Evaluation orchestration logic
+│   ├── repositories/             # Data Access Layer
+│   │   ├── base.py               # Base repository class
+│   │   ├── test_case_repo.py     # Case table operations
+│   │   ├── source_data_repo.py   # Source data table operations
+│   │   ├── eval_task_repo.py     # Task table operations
+│   │   └── eval_result_repo.py   # Result table operations
+│   ├── models/                   # Data Model Layer (SQLAlchemy ORM)
+│   │   └── tables.py             # Database table definitions
+│   ├── schemas/                  # Pydantic Schema Definitions
+│   │   ├── test_case.py          # Case request/response schemas
+│   │   ├── evaluation.py         # Evaluation request/response schemas
+│   │   └── common.py             # Common schemas (pagination, etc.)
+│   ├── clients/                  # External Service Clients
+│   │   └── eval_client.py        # Evaluation service HTTP client
+│   ├── scheduler/                # Scheduled Task Scheduling
+│   │   ├── cron.py               # APScheduler scheduled tasks
+│   │   └── evaluator.py          # Batch evaluation executor
+│   ├── database/                 # Database Connection Management
+│   │   └── connection.py         # Database session management
+│   ├── utils/                    # Utility Functions
+│   │   ├── config.py             # Configuration loading
+│   │   └── logging.py            # Logging utilities
+│   └── exceptions.py             # Custom exceptions
+├── tests/                        # Test directory
+├── docs/                         # Documentation directory
+│   ├── architecture.md           # Architecture documentation
+│   ├── install.md                # Installation guide
+│   └── execution.md              # Execution records
+├── main.py                       # Application entry point
+├── config.yaml                   # Configuration file
+├── requirements.txt              # Dependency list
+└── create_tables.sql             # Database DDL
 ```
 
-## 测试
+## Dependency Versions
+
+```
+fastapi==0.135.3
+uvicorn==0.43.0
+sqlalchemy==2.0.49
+pymysql==1.1.1
+pydantic==2.12.5
+pydantic-settings==2.13.1
+httpx==0.28.1
+apscheduler==3.11.2
+pyyaml==6.0.3
+pytest==9.0.2
+```
+
+## Testing
 
 ```bash
-# 运行全部测试（31 个）
-python -m pytest scheduler_service/tests/ -v
+# Run all tests (18+)
+python -m pytest tests/ -v
 
-# 仅运行数据库层测试
-python -m pytest scheduler_service/tests/test_db_*.py -v
+# Run only API tests
+python -m pytest tests/test_api_*.py -v
 
-# 仅运行 API 测试
-python -m pytest scheduler_service/tests/test_api_*.py -v
+# Run only database layer tests
+python -m pytest tests/test_db_*.py -v
+
+# View test coverage
+python -m pytest tests/ --cov=app --cov-report=html
 ```
 
-测试使用 SQLite 内存数据库，无需外部依赖。
+Tests use SQLite in-memory database, no external dependencies required.
 
-## 使用示例
+## Usage Examples
 
-### 创建评估用例
+### Create Evaluation Case
 
 ```bash
 curl -X POST http://localhost:8002/api/v1/test-cases \
@@ -188,7 +244,7 @@ curl -X POST http://localhost:8002/api/v1/test-cases \
   }'
 ```
 
-### 手动触发评估
+### Manually Trigger Evaluation
 
 ```bash
 curl -X POST http://localhost:8002/api/v1/trigger-evaluation \
@@ -196,8 +252,62 @@ curl -X POST http://localhost:8002/api/v1/trigger-evaluation \
   -d '{"test_case_id": "<uuid>"}'
 ```
 
-### 查询任务状态
+### Query Task Status
 
 ```bash
 curl http://localhost:8002/api/v1/tasks/<task_id>/status
 ```
+
+### Mock Test (Full Workflow)
+
+```bash
+curl -X POST http://localhost:8002/api/v1/mock/trigger-test
+```
+
+This endpoint creates a complete test case, generates source data, executes evaluation, and returns results.
+
+## Documentation Index
+
+| Document | Description |
+|----------|-------------|
+| [docs/architecture.md](./docs/architecture.md) | Architecture design and layer explanation |
+| [docs/install.md](./docs/install.md) | Detailed installation guide and FAQ |
+| [docs/execution.md](./docs/execution.md) | Execution records and operation guide |
+
+## Reference Summary
+
+### Tech Stack
+
+- **Web Framework**: FastAPI 0.135.3
+- **Database**: SQLAlchemy 2.0.49 + MySQL/SQLite
+- **Configuration**: Pydantic Settings 2.13.1
+- **Scheduling**: APScheduler 3.11.2
+- **HTTP Client**: httpx 0.28.1
+- **Testing**: pytest 9.0.2
+
+### Architecture Pattern
+
+The project adopts a classic four-layer architecture:
+
+1. **API Layer** (`app/api/`) - HTTP request handling
+2. **Core Layer** (`app/core/`) - Business logic
+3. **Repository Layer** (`app/repositories/`) - Data access
+4. **Models Layer** (`app/models/`) - Database models
+
+### Security Features
+
+- URL validation to prevent SSRF attacks
+- Configuration file path traversal protection
+- Database connection pool management
+- Dependency injection and session management
+
+### Development Features
+
+- Mock evaluation endpoints for local development
+- Complete database DDL scripts
+- Dual support for environment variables and YAML configuration
+- Automatic database table creation
+
+## License
+
+MIT License

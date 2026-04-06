@@ -1,3 +1,11 @@
+"""
+Evaluation execution engine.
+
+This module provides the Evaluator class which orchestrates the concurrent
+execution of evaluation tasks. It manages the evaluation workflow from
+task creation through result storage, including error handling and retry logic.
+"""
+
 from __future__ import annotations
 
 import asyncio
@@ -13,14 +21,35 @@ from app.repositories.eval_result_repo import EvalResultRepo
 from app.clients.eval_client import EvalClient
 from app.schemas import EvalRequest, EvalTestCasePayload
 
+# Module-level logger for evaluation operations
 logger = logging.getLogger(__name__)
 
 
 class Evaluator:
-    """Evaluation execution engine.
+    """
+    Evaluation execution engine.
 
-    Handles concurrent execution of evaluation tasks using the eval client.
-    Uses repository layer for data access.
+    This class handles the concurrent execution of evaluation tasks using
+    the eval client. It manages the full evaluation lifecycle:
+    - Creating evaluation tasks for source data
+    - Executing evaluations with concurrency control
+    - Storing results and updating task status
+    - Marking source data as evaluated when complete
+
+    Attributes:
+        session: SQLAlchemy session for data operations
+        eval_client: HTTP client for evaluation service
+        semaphore: Concurrency limiter for evaluation requests
+        batch_size: Maximum number of source items per batch
+        source_data_repo: Repository for source data operations
+        eval_task_repo: Repository for task operations
+        eval_result_repo: Repository for result operations
+
+    Example:
+        >>> async with httpx.AsyncClient() as http_client:
+        ...     eval_client = EvalClient(http_client)
+        ...     evaluator = Evaluator(session, eval_client, max_concurrent=10)
+        ...     count = await evaluator.evaluate_test_case(test_case)
     """
 
     def __init__(
@@ -30,18 +59,49 @@ class Evaluator:
         max_concurrent: int = 10,
         batch_size: int = 100,
     ):
+        """
+        Initialize the evaluator.
+
+        Args:
+            session: SQLAlchemy database session
+            eval_client: Client for evaluation service API
+            max_concurrent: Maximum concurrent evaluation requests
+            batch_size: Maximum source items to process in one batch
+        """
         self.session = session
         self.eval_client = eval_client
+
+        # Semaphore controls concurrent HTTP requests
         self.semaphore = asyncio.Semaphore(max_concurrent)
         self.batch_size = batch_size
 
-        # Initialize repositories
+        # Initialize repositories for data access
         self.source_data_repo = SourceDataRepo(session)
         self.eval_task_repo = EvalTaskRepo(session)
         self.eval_result_repo = EvalResultRepo(session)
 
     async def evaluate_test_case(self, test_case: TestCase) -> int:
-        """Run evaluation for a single test case. Returns number of tasks created."""
+        """
+        Run evaluation for a single test case.
+
+        Processes unevaluated source data for the test case, creating
+        and executing evaluation tasks for each metric defined in the
+        test case configuration.
+
+        Args:
+            test_case: The test case to evaluate
+
+        Returns:
+            Number of evaluation tasks created/executed
+
+        Workflow:
+            1. Fetch unevaluated source data (limited by batch_size)
+            2. Create evaluation tasks for each (source, metric) pair
+            3. Execute evaluations concurrently with semaphore control
+            4. Store results and update task status
+            5. Mark source data as evaluated when all metrics complete
+        """
+        # Fetch unevaluated source data for this test case
         source_items = self.source_data_repo.get_unevaluated(
             test_case_id=test_case.id, limit=self.batch_size
         )
@@ -57,7 +117,7 @@ class Evaluator:
             test_case.metrics,
         )
 
-        # Create eval tasks for each source item x metric
+        # Create eval tasks for each source item x metric combination
         eval_tasks = []
         for sd in source_items:
             for metric in test_case.metrics:
@@ -68,11 +128,21 @@ class Evaluator:
                 )
                 eval_tasks.append((task, sd))
 
-        # Execute evaluations concurrently with semaphore
+        # Execute evaluations concurrently with semaphore-controlled concurrency
         async def run_single(eval_task, source_data):
+            """
+            Execute a single evaluation task with error handling.
+
+            Args:
+                eval_task: The evaluation task to execute
+                source_data: The source data being evaluated
+            """
             async with self.semaphore:
                 try:
+                    # Update task status to processing
                     self.eval_task_repo.update_status(eval_task.task_id, TaskStatus.PROCESSING)
+
+                    # Build evaluation request
                     request = EvalRequest(
                         task_id=eval_task.task_id,
                         metric=eval_task.metric,
@@ -85,8 +155,11 @@ class Evaluator:
                             metadata=source_data.metadata_,
                         ),
                     )
+
+                    # Call evaluation service
                     response = await self.eval_client.evaluate(request)
 
+                    # Store evaluation result
                     self.eval_result_repo.create(
                         task_id=eval_task.task_id,
                         source_guid=source_data.guid,
@@ -97,9 +170,12 @@ class Evaluator:
                         model_used=response.model_used,
                         eval_duration_ms=response.eval_duration_ms,
                     )
+
+                    # Mark task as completed
                     self.eval_task_repo.update_status(eval_task.task_id, TaskStatus.COMPLETED)
 
                 except Exception as e:
+                    # Log error and mark task as failed
                     logger.error(
                         "Evaluation failed for task %s: %s",
                         eval_task.task_id,
@@ -109,7 +185,7 @@ class Evaluator:
                         eval_task.task_id, "failed", error_message=str(e)
                     )
 
-        # Run all tasks concurrently
+        # Run all evaluation tasks concurrently
         await asyncio.gather(
             *(run_single(task, sd) for task, sd in eval_tasks)
         )
@@ -125,7 +201,7 @@ class Evaluator:
             if is_completed
         ]
 
-        # Batch update
+        # Batch update for efficiency
         if guids_to_mark:
             self.source_data_repo.mark_evaluated_batch(guids_to_mark)
 
