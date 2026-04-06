@@ -1,0 +1,9 @@
+请阅读'D:\claude\services\orchestration\docs\superpowers\specs\2026-04-04-llm-evaluation-system-design.md'.
+然后帮我实现其中的数据获取服务系统。
+注意：
+1. 数据获取服务可能会链接不同的DB，不同的表，所以DB连接层需要变得通用。
+2. 同时可以扫描scheduler_service目录下的文档，里面会有目标写入表的信息，但不要修改scheduler_service。
+3. 所以最终会连接上游DB，写入目标中间表，中间会有一系列的SQL执行。
+4. 请注意设计成一个通用可扩展的模板系统，未来会有更多的上游DB连入，且会有不同的上游DB 取数逻辑(sql)，但目标中间表写入是固定的。
+5. 需要隔离好各个层级，可扩展性要高。
+6. 制作前需头脑风暴，出完设计稿后再实施，可以尽可能用HTML可视化让我看设计。

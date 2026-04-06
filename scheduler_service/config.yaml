@@ -3,7 +3,7 @@ service:
   host: "0.0.0.0"
 
 database:
-  url: "sqlite:///./eval_system.db"
+  url: "mysql+pymysql://root:Lzy010070%40@localhost:3306/eval_system"
 
 scheduler:
   scan_interval_seconds: 1800

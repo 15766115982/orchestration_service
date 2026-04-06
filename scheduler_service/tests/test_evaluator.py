@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 import pytest
 import httpx
 import asyncio
 import json
 
-from models.tables import TestCase, SourceData
-from repositories.source_data_repo import SourceDataRepo
-from clients.eval_client import EvalClient
-from scheduler.evaluator import Evaluator
+from app.models.tables import TestCase, SourceData
+from app.repositories.source_data_repo import SourceDataRepo
+from app.clients.eval_client import EvalClient
+from app.scheduler.evaluator import Evaluator
 
 
 def _make_mock_client():

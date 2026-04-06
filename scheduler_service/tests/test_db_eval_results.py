@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import pytest
 
-from repositories.eval_result_repo import EvalResultRepo
-from models.tables import TestCase, SourceData, EvalTask
+from app.repositories.eval_result_repo import EvalResultRepo
+from app.models.tables import TestCase, SourceData, EvalTask
 
 
 def test_create_result(db_session):

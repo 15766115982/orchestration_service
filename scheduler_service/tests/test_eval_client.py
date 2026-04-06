@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import pytest
 import httpx
 import asyncio
 
-from clients.eval_client import EvalClient
-from schemas import EvalRequest, EvalTestCasePayload, EvalResponse
+from app.clients.eval_client import EvalClient
+from app.schemas import EvalRequest, EvalTestCasePayload, EvalResponse
 
 
 def test_call_evaluate_success():
@@ -56,6 +58,7 @@ def test_call_evaluate_retry_on_failure():
                 "metric": "m1",
                 "score": 0.8,
                 "reason": "ok",
+                "model_used": "mock-model",
                 "eval_duration_ms": 50,
             },
         )

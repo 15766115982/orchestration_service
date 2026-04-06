@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import pytest
 import asyncio
 
@@ -7,18 +9,23 @@ from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
 from main import create_app
-from config import AppConfig, DatabaseConfig, MockEvalConfig, SchedulerConfig
-from models.tables import Base
-from database import Database
+from app.utils.config import AppConfig, DatabaseConfig, MockEvalConfig, SchedulerConfig
+from app.models.tables import Base
+from app.database import Database
 
 
 @pytest.fixture
 def app_client():
-    config = AppConfig(
-        database=DatabaseConfig(url="sqlite:///:memory:"),
-        mock_eval=MockEvalConfig(enabled=False),
-        scheduler=SchedulerConfig(scan_interval_seconds=999999),
-    )
+    # Create config with in-memory database
+    config = AppConfig.__new__(AppConfig)
+    config.database = DatabaseConfig()
+    config.database.DATABASE_URL = "sqlite:///:memory:"
+    config.mock_eval = MockEvalConfig()
+    config.mock_eval.MOCK_EVAL_ENABLED = False
+    config.scheduler = SchedulerConfig()
+    config.scheduler.SCHEDULER_SCAN_INTERVAL_SECONDS = 999999
+    config.service = type('ServiceConfig', (), {'host': '0.0.0.0', 'port': 8002})()
+    config.evaluation_service = type('EvalServiceConfig', (), {'base_url': 'http://localhost:8001', 'retry_attempts': 3, 'retry_delay_seconds': 5})()
 
     engine = create_engine(
         "sqlite:///:memory:",

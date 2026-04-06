@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
-from models.tables import Base
+from app.models.tables import Base
 
 
 @pytest.fixture

@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import pytest
 
-from repositories.test_case_repo import TestCaseRepo
+from app.repositories.test_case_repo import TestCaseRepo
 
 
 def test_create_test_case(db_session):
@@ -43,7 +45,8 @@ def test_list_active(db_session):
     tc2.is_active = False
     db_session.commit()
 
-    active = repo.list_test_cases(is_active=True, page=1, page_size=20)
+    active, total = repo.list_test_cases(is_active=True, page=1, page_size=20)
+    assert total == 1  # Only one active test case
     names = [tc.project_name for tc in active]
     assert "active-1" in names
     assert "inactive-1" not in names

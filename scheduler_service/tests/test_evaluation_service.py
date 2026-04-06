@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import pytest
 
-from core.evaluation_service import EvaluationService
-from repositories.test_case_repo import TestCaseRepo
-from repositories.source_data_repo import SourceDataRepo
-from repositories.eval_task_repo import EvalTaskRepo
+from app.core.evaluation_service import EvaluationService
+from app.repositories.test_case_repo import TestCaseRepo
+from app.repositories.source_data_repo import SourceDataRepo
+from app.repositories.eval_task_repo import EvalTaskRepo
 
 
 def test_trigger_evaluation(db_session):

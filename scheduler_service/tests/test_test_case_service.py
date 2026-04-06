@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import pytest
 
-from core.test_case_service import TestCaseService
-from schemas.test_case import TestCaseCreate, TestCaseUpdate
+from app.core.test_case_service import TestCaseService
+from app.schemas.test_case import TestCaseCreate, TestCaseUpdate
 
 
 def test_create_test_case(db_session):
@@ -79,8 +81,8 @@ def test_list_test_cases(db_session):
     service.create_test_case(data2)
 
     # List all test cases
-    all_cases = service.list_test_cases()
-    assert len(all_cases) >= 2
+    all_cases, total = service.list_test_cases()
+    assert total >= 2
     project_names = [tc.project_name for tc in all_cases]
     assert "project-1" in project_names
     assert "project-2" in project_names
@@ -108,13 +110,15 @@ def test_list_test_cases_filter_by_active(db_session):
     service.update_test_case(tc2.id, update_data)
 
     # List only active test cases
-    active_cases = service.list_test_cases(is_active=True)
+    active_cases, active_total = service.list_test_cases(is_active=True)
+    assert active_total == 1  # Only one active test case
     active_names = [tc.project_name for tc in active_cases]
     assert "active-project" in active_names
     assert "inactive-project" not in active_names
 
     # List only inactive test cases
-    inactive_cases = service.list_test_cases(is_active=False)
+    inactive_cases, inactive_total = service.list_test_cases(is_active=False)
+    assert inactive_total == 1  # Only one inactive test case
     inactive_names = [tc.project_name for tc in inactive_cases]
     assert "inactive-project" in inactive_names
     assert "active-project" not in inactive_names
@@ -133,11 +137,13 @@ def test_list_test_cases_pagination(db_session):
         service.create_test_case(data)
 
     # Test pagination
-    page1 = service.list_test_cases(page=1, page_size=2)
+    page1, total1 = service.list_test_cases(page=1, page_size=2)
     assert len(page1) == 2
+    assert total1 == 5  # Total count should be 5
 
-    page2 = service.list_test_cases(page=2, page_size=2)
+    page2, total2 = service.list_test_cases(page=2, page_size=2)
     assert len(page2) == 2
+    assert total2 == 5  # Total count should still be 5
 
     # Ensure different results
     page1_ids = {tc.id for tc in page1}

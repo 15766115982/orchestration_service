@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import pytest
 from sqlalchemy import select
 
-from models.tables import TestCase, SourceData, EvalTask, EvalResult
+from app.models.tables import TestCase, SourceData, EvalTask, EvalResult
 
 
 def test_create_test_case(db_session):

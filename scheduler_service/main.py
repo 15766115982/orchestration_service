@@ -1,22 +1,26 @@
+from __future__ import annotations
+
 import logging
 import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from config import AppConfig, load_config
-from database import Database
+from app.utils.config import AppConfig, load_config
+from app.database import Database
 
 
 def setup_logging():
+    """Setup application logging with text format."""
     logging.basicConfig(
         level=logging.INFO,
-        format='{"time":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","message":"%(message)s"}',
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
         stream=sys.stdout,
     )
 
 
 def create_app(config: AppConfig | None = None) -> FastAPI:
+    """Create and configure the FastAPI application."""
     if config is None:
         config = load_config()
 
@@ -29,7 +33,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
         app.state.config = config
 
         # Start periodic scheduler
-        from scheduler.cron import setup_scheduler
+        from app.scheduler.cron import setup_scheduler
         scheduler = setup_scheduler(db, config)
         scheduler.start()
         app.state.scheduler = scheduler
@@ -40,18 +44,25 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
         scheduler.shutdown(wait=False)
         db.close()
 
-    app = FastAPI(title="Scheduler Service", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(
+        title="Scheduler Service",
+        description="LLM evaluation scheduling and orchestration service",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
 
     # Register routes
-    from api.test_cases import router as tc_router
-    from api.triggers import router as triggers_router
-    from api.tasks import router as tasks_router
+    from app.api.health import router as health_router
+    from app.api.test_cases import router as tc_router
+    from app.api.triggers import router as triggers_router
+    from app.api.tasks import router as tasks_router
+    app.include_router(health_router)
     app.include_router(tc_router)
     app.include_router(triggers_router)
     app.include_router(tasks_router)
 
     if config.mock_eval.enabled:
-        from api.mock_eval import router as mock_router
+        from app.api.mock_eval import router as mock_router
         app.include_router(mock_router)
 
     return app
